@@ -1,0 +1,38 @@
+name: luminusa
+description: "Luminusa: platform yang mempertemukan orang tua dengan mahasiswa pengajar untuk mendampingi belajar anak SD."
+publish_to: 'none'
+
+# versionName + versionCode untuk build Android (dipakai T29 nanti).
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management: Screen -> Provider -> Repository (lihat README).
+  provider: ^6.1.6
+
+  # Backend: Auth, PostgreSQL, Storage.
+  supabase_flutter: ^2.18.5
+
+  # Konfigurasi publik dari file .env (URL + anon key Supabase).
+  flutter_dotenv: ^6.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # File .env wajib ada saat build (salin dari .env.example).
+  # File ini diabaikan git, jadi kunci tidak ikut ter-commit.
+  assets:
+    - .env
