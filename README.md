@@ -173,7 +173,12 @@ SUPABASE_URL=isi_url_supabase_kamu
 SUPABASE_ANON_KEY=isi_anon_key_kamu
 ```
 
-Skema tabel dan kebijakan akses (RLS) ada di `docs/ARCHITECTURE.md`. [Tambahkan file SQL di `supabase/` jika tersedia.]
+Skema tabel dan kebijakan akses (RLS) ada di `docs/ARCHITECTURE.md`. Skrip SQL tersedia di folder `supabase/`:
+- `001_profiles.sql`: tabel profil, trigger user baru, RLS dasar.
+- `002_teacher_profile.sql`: kolom profil pengajar (bio, mapel, tarif, lokasi).
+- `003_ktm_storage.sql`: kolom `ktm_url` + bucket Storage `verification-docs` untuk foto KTM.
+
+Jalankan skrip secara berurutan di Supabase Dashboard > SQL Editor.
 
 ### Membuat APK
 

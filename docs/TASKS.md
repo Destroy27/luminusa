@@ -39,11 +39,11 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 
 | ID | Deskripsi | PJ | Kriteria uji di HP | Dependensi | Status |
 | --- | --- | --- | --- | --- | --- |
-| T05 | Model pengguna dan `AuthRepository` (daftar, login, logout, simpan peran) | Anggota 1 | Akun baru muncul di Supabase Auth dan tabel profil | T02, T04 | Belum |
-| T06 | `AuthProvider` dan screen Login & Register dengan validasi form, pilih peran (Orang Tua / Pengajar) | Anggota 1 | Input salah ditolak dengan pesan jelas; login berhasil masuk ke beranda sesuai peran | T05 | Belum |
-| T07 | Form profil pengajar (bio, mapel, tarif, lokasi) dan `ProfileRepository` | Anggota 1 | Data profil tersimpan dan tampil kembali setelah aplikasi dibuka ulang | T06 | Belum |
-| T08 | Upload foto KTM (kamera/galeri) ke Supabase Storage, tampilkan status verifikasi | Anggota 1 | Foto terunggah, status "Menunggu verifikasi" tampil | T07 | Belum |
-| T09 | Screen admin: daftar pengajar menunggu verifikasi, setujui atau tolak | Anggota 1 | Setelah disetujui, status pengajar berubah dan tampil di sisi pengajar | T08 | Belum |
+| T05 | Model pengguna dan `AuthRepository` (daftar, login, logout, simpan peran) | Anggota 1 | Akun baru muncul di Supabase Auth dan tabel profil | T02, T04 | Selesai |
+| T06 | `AuthProvider` dan screen Login & Register dengan validasi form, pilih peran (Orang Tua / Pengajar) | Anggota 1 | Input salah ditolak dengan pesan jelas; login berhasil masuk ke beranda sesuai peran | T05 | Selesai |
+| T07 | Form profil pengajar (bio, mapel, tarif, lokasi) dan `ProfileRepository` | Anggota 1 | Data profil tersimpan dan tampil kembali setelah aplikasi dibuka ulang | T06 | Selesai |
+| T08 | Upload foto KTM (kamera/galeri) ke Supabase Storage, tampilkan status verifikasi | Anggota 1 | Foto terunggah, status "Menunggu verifikasi" tampil | T07 | Selesai |
+| T09 | Screen admin: daftar pengajar menunggu verifikasi, setujui atau tolak | Anggota 1 | Setelah disetujui, status pengajar berubah dan tampil di sisi pengajar | T08 | Selesai |
 
 ### Tahap 2B — Slice B: Pencarian & Ulasan (Anggota 2)
 
