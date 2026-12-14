@@ -8,12 +8,12 @@ Pembagian tugas tim 4 orang. Pembagian dibuat **per fitur (vertical slice)**: se
 
 | No | NIM & Nama | Username GitHub | ID Task | Modul / Screen | File / Folder Utama |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2415051074 — Gede Pasek Ary Sugiantara | @Destroy27 | T01, T05–T09 | **Slice A:** Pondasi project, Login & Register multi-peran, profil pengajar, upload KTM, panel verifikasi admin | `lib/screens/auth/`, `lib/screens/profile/`, `lib/screens/admin/`, `auth_provider.dart`, `auth_repository.dart`, `profile_repository.dart` |
-| 2 | [NIM] — [Nama] | @[username] | T02, T10–T15 | **Slice B:** Skema database, pencarian pengajar (GPS, mapel, jadwal), detail pengajar, ulasan | `supabase/`, `lib/screens/search/`, `lib/screens/teacher_detail/`, `lib/services/location_service.dart`, `teacher_repository.dart`, `review_repository.dart` |
-| 3 | [NIM] — [Nama] | @[username] | T03, T16–T20, T28 | **Slice C:** Tema & komponen UI, pemesanan sesi, daftar pesanan orang tua & pengajar, pengingat sesi, halaman About | `lib/theme/`, `lib/widgets/`, `lib/screens/booking/`, `lib/screens/about/`, `booking_provider.dart`, `booking_repository.dart` |
-| 4 | [NIM] — [Nama] | @[username] | T04, T21–T25 | **Slice D:** Koneksi Supabase & navigasi, laporan perkembangan, bank soal & latihan, draf lokal | `lib/services/supabase_service.dart`, `lib/routes/`, `lib/screens/report/`, `lib/screens/practice/`, `report_provider.dart`, `question_repository.dart` |
+| 1 | 2415051074 - Gede Pasek Ary Sugiantara | @Destroy27 | T01, T05-T09 | **Slice A:** Pondasi project, Login & Register multi-peran, profil pengajar, upload KTM, panel verifikasi admin | `lib/screens/auth/`, `lib/screens/profile/`, `lib/screens/admin/`, `auth_provider.dart`, `auth_repository.dart`, `profile_repository.dart` |
+| 2 | 2415051054 - Kusuma | @Shizuu2006 | T02, T10-T15 | **Slice B:** Skema database, pencarian pengajar (GPS, mapel, jadwal), detail pengajar, ulasan | `supabase/`, `lib/screens/search/`, `lib/screens/teacher_detail/`, `lib/services/location_service.dart`, `teacher_repository.dart`, `review_repository.dart` |
+| 3 | 2415051117 - Nova | @kadeknova761-beep | T03, T16-T20, T28 | **Slice C:** Tema & komponen UI, pemesanan sesi, daftar pesanan orang tua & pengajar, pengingat sesi, halaman About | `lib/theme/`, `lib/widgets/`, `lib/screens/booking/`, `lib/screens/about/`, `booking_provider.dart`, `booking_repository.dart` |
+| 4 | 2415051066 - Adrian | @GadingAnanta | T04, T21-T25 | **Slice D:** Koneksi Supabase & navigasi, laporan perkembangan, bank soal & latihan, draf lokal | `lib/services/supabase_service.dart`, `lib/routes/`, `lib/screens/report/`, `lib/screens/practice/`, `report_provider.dart`, `question_repository.dart` |
 
-**Ketua kelompok:** [Nama]
+**Ketua kelompok:** Gede Pasek Ary Sugiantara (2415051074)
 
 ## 2. Aturan Kepemilikan File
 

@@ -116,12 +116,12 @@ Rancangan lengkap layar, alur navigasi, dan skema tabel ada di [`docs/ARCHITECTU
 
 | No | NIM | Nama | GitHub | Task (`docs/TASKS.md`) | Modul / Screen |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 2415051074 | Gede Pasek Ary Sugiantara | @Destroy27 | T01, T05–T09 | Pondasi project, Autentikasi multi-peran, profil & verifikasi pengajar, panel admin |
-| 2 | [NIM] | [Nama] | @[username] | T02, T10–T15 | Skema database Supabase, pencarian pengajar (GPS, mapel, jadwal), detail pengajar, ulasan |
-| 3 | [NIM] | [Nama] | @[username] | T03, T16–T20, T28 | Tema & komponen UI, pemesanan sesi, status pesanan, pengingat sesi, halaman About |
-| 4 | [NIM] | [Nama] | @[username] | T04, T21–T25 | Koneksi Supabase & navigasi, laporan perkembangan, bank soal & latihan, draf lokal |
+| 1 | 2415051074 | Gede Pasek Ary Sugiantara | @Destroy27 | T01, T05-T09 | Pondasi project, Autentikasi multi-peran, profil & verifikasi pengajar, panel admin |
+| 2 | 2415051054 | Kusuma | @Shizuu2006 | T02, T10-T15 | Skema database Supabase, pencarian pengajar (GPS, mapel, jadwal), detail pengajar, ulasan |
+| 3 | 2415051117 | Nova | @kadeknova761-beep | T03, T16-T20, T28 | Tema & komponen UI, pemesanan sesi, status pesanan, pengingat sesi, halaman About |
+| 4 | 2415051066 | Adrian | @GadingAnanta | T04, T21-T25 | Koneksi Supabase & navigasi, laporan perkembangan, bank soal & latihan, draf lokal |
 
-**Ketua kelompok:** [Nama]
+**Ketua kelompok:** Gede Pasek Ary Sugiantara
 
 Pembagian rinci beserta kriteria ujinya ada di [`docs/TASKS.md`](docs/TASKS.md).
 
