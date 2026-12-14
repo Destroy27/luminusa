@@ -1,9 +1,11 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/app_failure.dart';
 import '../models/user_profile.dart';
 import '../models/user_role.dart';
 import '../repositories/auth_repository.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../repositories/profile_repository.dart';
 import '../services/app_config.dart';
 
@@ -206,6 +208,53 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Upload foto KTM pengajar (T08).
+  Future<bool> uploadKtm(XFile file) async {
+    final current = _profile;
+    if (_isBusy || current == null) return false;
+    if (!_guardConfigured()) return false;
+    _begin();
+    try {
+      _profile = await profileRepository.uploadKtm(profile: current, file: file);
+      _noticeMessage = 'Foto KTM berhasil diunggah. Menunggu verifikasi admin.';
+      return true;
+    } on AppFailure catch (failure) {
+      _errorMessage = failure.message;
+      return false;
+    } catch (error) {
+      debugPrint('AuthProvider: upload KTM gagal ()');
+      _errorMessage = 'Upload KTM gagal. Coba lagi.';
+      return false;
+    } finally {
+      _end();
+    }
+  }
+
+  /// Daftar pengajar menunggu verifikasi (T09, admin).
+  Future<List<UserProfile>> fetchPendingTeachers() async {
+    return profileRepository.fetchPendingTeachers();
+  }
+
+  /// Setujui/tolak pengajar (T09, admin).
+  Future<bool> verifyTeacher({required String userId, required bool verified}) async {
+    if (_isBusy) return false;
+    if (!_guardConfigured()) return false;
+    _begin();
+    try {
+      await profileRepository.setTeacherVerification(userId: userId, verified: verified);
+      _noticeMessage = verified ? 'Pengajar disetujui.' : 'Status verifikasi pengajar dibatalkan.';
+      return true;
+    } on AppFailure catch (failure) {
+      _errorMessage = failure.message;
+      return false;
+    } catch (error) {
+      debugPrint('AuthProvider: verifikasi gagal ()');
+      _errorMessage = 'Gagal memperbarui status verifikasi.';
+      return false;
+    } finally {
+      _end();
+    }
+  }
   /// Memuat ulang profil dari server.
   Future<void> refreshProfile() async {
     if (!isConfigured || _isBusy) return;

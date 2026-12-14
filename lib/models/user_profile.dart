@@ -1,4 +1,4 @@
-﻿import 'user_role.dart';
+import 'user_role.dart';
 
 /// Data profil pengguna yang dipakai di seluruh aplikasi.
 ///
@@ -18,6 +18,7 @@ class UserProfile {
     this.phone,
     this.photoUrl,
     this.isVerified = false,
+    this.ktmUrl,
     this.bio,
     this.subjects = const <String>[],
     this.hourlyRate,
@@ -36,6 +37,9 @@ class UserProfile {
 
   /// Status verifikasi pengajar; orang tua selalu `false` dan tidak dipakai.
   final bool isVerified;
+
+  /// URL foto KTM untuk verifikasi (T08).
+  final String? ktmUrl;
 
   /// Bio singkat pengajar (T07).
   final String? bio;
@@ -118,6 +122,7 @@ class UserProfile {
       phone: _nullableString(map['phone']),
       photoUrl: _nullableString(map['photo_url'] ?? map['photoUrl']),
       isVerified: map['is_verified'] == true || map['isVerified'] == true,
+      ktmUrl: _nullableString(map['ktm_url'] ?? map['ktmUrl']),
       bio: _nullableString(map['bio']),
       subjects: _stringList(map['subjects']),
       hourlyRate: _nullableInt(map['hourly_rate'] ?? map['hourlyRate']),
@@ -137,6 +142,7 @@ class UserProfile {
       'phone': phone,
       'photo_url': photoUrl,
       'is_verified': isVerified,
+      'ktm_url': ktmUrl,
       'bio': bio,
       'subjects': subjects,
       'hourly_rate': hourlyRate,
@@ -166,6 +172,7 @@ class UserProfile {
     String? phone,
     String? photoUrl,
     bool? isVerified,
+    String? ktmUrl,
     String? bio,
     List<String>? subjects,
     int? hourlyRate,
@@ -181,6 +188,7 @@ class UserProfile {
       phone: phone ?? this.phone,
       photoUrl: photoUrl ?? this.photoUrl,
       isVerified: isVerified ?? this.isVerified,
+      ktmUrl: ktmUrl ?? this.ktmUrl,
       bio: bio ?? this.bio,
       subjects: subjects ?? this.subjects,
       hourlyRate: hourlyRate ?? this.hourlyRate,

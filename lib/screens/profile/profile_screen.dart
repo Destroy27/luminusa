@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_role.dart';
@@ -11,9 +12,58 @@ import '../../widgets/state_views.dart';
 
 /// Profil akun yang sedang masuk.
 ///
-/// Pengajar bisa melengkapi profil dari layar ini (T07). Upload KTM menyusul T08.
+/// Pengajar bisa melengkapi profil (T07) dan upload KTM (T08).
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _pickAndUpload(BuildContext context, ImageSource source) async {
+    final provider = context.read<AuthProvider>();
+    final picker = ImagePicker();
+    final file = await picker.pickImage(
+      source: source,
+      imageQuality: 85,
+      maxWidth: 1600,
+    );
+    if (file == null || !context.mounted) return;
+    final ok = await provider.uploadKtm(file);
+    if (!context.mounted || !ok) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Foto KTM berhasil diunggah.')));
+  }
+
+  void _showUploadSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: const Text('Ambil foto dari kamera'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _pickAndUpload(context, ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text('Pilih dari galeri'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _pickAndUpload(context, ImageSource.gallery);
+                },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +97,14 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
           ],
+          if (provider.errorMessage != null) ...[
+            InlineMessage(
+              message: provider.errorMessage!,
+              kind: MessageKind.error,
+              onDismiss: provider.clearMessages,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           AppCard(
             child: Column(
               children: [
@@ -72,8 +130,10 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     profile.isVerified
-                        ? 'Pengajar sudah terverifikasi.'
-                        : 'Status verifikasi: menunggu peninjauan admin.',
+                        ? 'Status verifikasi: disetujui admin.'
+                        : (profile.ktmUrl == null
+                            ? 'Status verifikasi: belum unggah KTM.'
+                            : 'Status verifikasi: menunggu peninjauan admin.'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
                   ),
@@ -93,9 +153,11 @@ class ProfileScreen extends StatelessWidget {
                         child: Text('Profil pengajar', style: theme.textTheme.titleMedium),
                       ),
                       TextButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(AppRoutes.teacherProfileForm);
-                        },
+                        onPressed: provider.isBusy
+                            ? null
+                            : () {
+                                Navigator.of(context).pushNamed(AppRoutes.teacherProfileForm);
+                              },
                         icon: const Icon(Icons.edit_outlined, size: 18),
                         label: Text(profile.hasTeacherProfile ? 'Edit' : 'Lengkapi'),
                       ),
@@ -105,7 +167,7 @@ class ProfileScreen extends StatelessWidget {
                   if (!profile.hasTeacherProfile)
                     const InlineMessage(
                       message:
-                          'Lengkapi bio, mata pelajaran, tarif, dan lokasi agar orang tua bisa menemukan Anda. Foto KTM menyusul di tahap T08.',
+                          'Lengkapi bio, mata pelajaran, tarif, dan lokasi agar orang tua bisa menemukan Anda.',
                     )
                   else ...[
                     _DetailRow(label: 'Bio', value: profile.bio ?? '-'),
@@ -116,6 +178,71 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sm),
                     _DetailRow(label: 'Lokasi', value: profile.locationName ?? '-'),
                   ],
+                ],
+              ),
+            ),
+          if (isPengajar) const SizedBox(height: AppSpacing.md),
+          if (isPengajar)
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Verifikasi KTM', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Unggah foto KTM yang jelas. Admin akan meninjau sebelum profil Anda tampil sebagai pengajar terverifikasi.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (profile.ktmUrl != null)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                      child: Image.network(
+                        profile.ktmUrl!,
+                        height: 180,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            height: 120,
+                            alignment: Alignment.center,
+                            color: AppColors.infoSurface,
+                            child: const Text('Foto KTM tersimpan (pratinjau tidak tersedia).'),
+                          );
+                        },
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return Container(
+                            height: 180,
+                            alignment: Alignment.center,
+                            color: AppColors.infoSurface,
+                            child: const CircularProgressIndicator(),
+                          );
+                        },
+                      ),
+                    )
+                  else
+                    Container(
+                      height: 120,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.infoSurface,
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                      ),
+                      child: const Text('Belum ada foto KTM.'),
+                    ),
+                  const SizedBox(height: AppSpacing.md),
+                  FilledButton.icon(
+                    onPressed: provider.isBusy ? null : () => _showUploadSheet(context),
+                    icon: provider.isBusy
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.upload_outlined),
+                    label: Text(profile.ktmUrl == null ? 'Unggah foto KTM' : 'Ganti foto KTM'),
+                  ),
                 ],
               ),
             ),
