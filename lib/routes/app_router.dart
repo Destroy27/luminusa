@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../screens/admin/admin_verification_screen.dart';
 import '../screens/auth/auth_gate.dart';
@@ -6,6 +6,7 @@ import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/profile/teacher_profile_form_screen.dart';
 import 'app_routes.dart';
 
 /// Peta rute aplikasi.
@@ -35,6 +36,10 @@ class AppRouter {
         return MaterialPageRoute<void>(builder: (_) => const HomeScreen());
       case AppRoutes.profile:
         return MaterialPageRoute<void>(builder: (_) => const ProfileScreen());
+      case AppRoutes.teacherProfileForm:
+        return MaterialPageRoute<void>(
+          builder: (_) => const TeacherProfileFormScreen(),
+        );
       case AppRoutes.adminVerification:
         return MaterialPageRoute<void>(
           builder: (_) => const AdminVerificationScreen(),

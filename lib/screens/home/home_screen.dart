@@ -169,11 +169,11 @@ class HomeScreen extends StatelessWidget {
         ];
       case UserRole.pengajar:
         return const [
-          _MenuEntry(
+                    _MenuEntry(
             icon: Icons.assignment_outlined,
             title: 'Profil & verifikasi',
             subtitle: 'Lengkapi bio, mapel, tarif, dan unggah KTM',
-            taskId: 'T07',
+            route: AppRoutes.teacherProfileForm,
           ),
           _MenuEntry(
             icon: Icons.mark_email_unread_outlined,

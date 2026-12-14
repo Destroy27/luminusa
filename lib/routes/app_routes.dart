@@ -1,4 +1,4 @@
-/// Nama rute aplikasi.
+﻿/// Nama rute aplikasi.
 ///
 /// Navigasi dasar dan bottom navigation per peran dilengkapi pada T04; rute di
 /// sini adalah yang sudah dipakai slice A.
@@ -9,5 +9,6 @@ class AppRoutes {
   static const String register = '/register';
   static const String home = '/home';
   static const String profile = '/profile';
+  static const String teacherProfileForm = '/profile/teacher';
   static const String adminVerification = '/admin/verification';
 }

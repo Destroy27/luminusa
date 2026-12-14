@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_role.dart';
 import '../../providers/auth_provider.dart';
+import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
@@ -10,8 +11,7 @@ import '../../widgets/state_views.dart';
 
 /// Profil akun yang sedang masuk.
 ///
-/// Menampilkan data dasar dari AuthProvider. Form edit profil pengajar (bio,
-/// mapel, tarif, foto KTM) menyusul pada T07 dan T08.
+/// Pengajar bisa melengkapi profil dari layar ini (T07). Upload KTM menyusul T08.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -39,6 +39,14 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
+          if (provider.noticeMessage != null) ...[
+            InlineMessage(
+              message: provider.noticeMessage!,
+              kind: MessageKind.success,
+              onDismiss: provider.clearMessages,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           AppCard(
             child: Column(
               children: [
@@ -75,11 +83,43 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           if (isPengajar)
-            InlineMessage(
-              message: 'Bio, mata pelajaran, tarif, dan foto KTM bisa dilengkapi '
-                  'pada tahap T07 dan T08.',
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('Profil pengajar', style: theme.textTheme.titleMedium),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(AppRoutes.teacherProfileForm);
+                        },
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: Text(profile.hasTeacherProfile ? 'Edit' : 'Lengkapi'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (!profile.hasTeacherProfile)
+                    const InlineMessage(
+                      message:
+                          'Lengkapi bio, mata pelajaran, tarif, dan lokasi agar orang tua bisa menemukan Anda. Foto KTM menyusul di tahap T08.',
+                    )
+                  else ...[
+                    _DetailRow(label: 'Bio', value: profile.bio ?? '-'),
+                    const SizedBox(height: AppSpacing.sm),
+                    _DetailRow(label: 'Mapel', value: profile.subjectsLabel),
+                    const SizedBox(height: AppSpacing.sm),
+                    _DetailRow(label: 'Tarif', value: profile.hourlyRateLabel),
+                    const SizedBox(height: AppSpacing.sm),
+                    _DetailRow(label: 'Lokasi', value: profile.locationName ?? '-'),
+                  ],
+                ],
+              ),
             ),
-          const SizedBox(height: AppSpacing.md),
+          if (isPengajar) const SizedBox(height: AppSpacing.md),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

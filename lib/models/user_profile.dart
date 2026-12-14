@@ -1,4 +1,4 @@
-import 'user_role.dart';
+﻿import 'user_role.dart';
 
 /// Data profil pengguna yang dipakai di seluruh aplikasi.
 ///
@@ -7,7 +7,8 @@ import 'user_role.dart';
 /// `User` Supabase dilakukan di `AuthRepository`.
 ///
 /// Kolom tabel `profiles` yang dipakai: `id`, `email`, `full_name`, `role`,
-/// `phone`, `photo_url`, `is_verified`, `created_at`.
+/// `phone`, `photo_url`, `is_verified`, `bio`, `subjects`, `hourly_rate`,
+/// `location_name`, `latitude`, `longitude`, `created_at`.
 class UserProfile {
   const UserProfile({
     required this.id,
@@ -17,6 +18,12 @@ class UserProfile {
     this.phone,
     this.photoUrl,
     this.isVerified = false,
+    this.bio,
+    this.subjects = const <String>[],
+    this.hourlyRate,
+    this.locationName,
+    this.latitude,
+    this.longitude,
     this.createdAt,
   });
 
@@ -29,6 +36,21 @@ class UserProfile {
 
   /// Status verifikasi pengajar; orang tua selalu `false` dan tidak dipakai.
   final bool isVerified;
+
+  /// Bio singkat pengajar (T07).
+  final String? bio;
+
+  /// Mata pelajaran yang diajarkan (T07).
+  final List<String> subjects;
+
+  /// Tarif per sesi/jam dalam rupiah (T07).
+  final int? hourlyRate;
+
+  /// Nama area/lokasi pengajar (T07).
+  final String? locationName;
+
+  final double? latitude;
+  final double? longitude;
 
   final DateTime? createdAt;
 
@@ -53,6 +75,28 @@ class UserProfile {
         .toUpperCase();
   }
 
+  bool get hasTeacherProfile =>
+      (bio != null && bio!.trim().isNotEmpty) ||
+      subjects.isNotEmpty ||
+      hourlyRate != null ||
+      (locationName != null && locationName!.trim().isNotEmpty);
+
+  String get subjectsLabel =>
+      subjects.isEmpty ? '-' : subjects.join(', ');
+
+  String get hourlyRateLabel {
+    if (hourlyRate == null) return '-';
+    // Format sederhana tanpa paket intl.
+    final digits = hourlyRate.toString();
+    final buffer = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      final fromEnd = digits.length - i;
+      buffer.write(digits[i]);
+      if (fromEnd > 1 && fromEnd % 3 == 1) buffer.write('.');
+    }
+    return 'Rp $buffer';
+  }
+
   /// Membaca satu baris tabel `profiles` (atau metadata Auth) menjadi model.
   ///
   /// Nama kolom dibuat toleran terhadap camelCase dan snake_case agar model
@@ -74,6 +118,12 @@ class UserProfile {
       phone: _nullableString(map['phone']),
       photoUrl: _nullableString(map['photo_url'] ?? map['photoUrl']),
       isVerified: map['is_verified'] == true || map['isVerified'] == true,
+      bio: _nullableString(map['bio']),
+      subjects: _stringList(map['subjects']),
+      hourlyRate: _nullableInt(map['hourly_rate'] ?? map['hourlyRate']),
+      locationName: _nullableString(map['location_name'] ?? map['locationName']),
+      latitude: _nullableDouble(map['latitude']),
+      longitude: _nullableDouble(map['longitude']),
       createdAt: _parseDate(map['created_at'] ?? map['createdAt']),
     );
   }
@@ -87,6 +137,25 @@ class UserProfile {
       'phone': phone,
       'photo_url': photoUrl,
       'is_verified': isVerified,
+      'bio': bio,
+      'subjects': subjects,
+      'hourly_rate': hourlyRate,
+      'location_name': locationName,
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+  }
+
+  /// Data yang boleh diubah pengajar dari form profil (T07).
+  Map<String, dynamic> toTeacherProfileMap() {
+    return <String, dynamic>{
+      'full_name': fullName,
+      'phone': phone,
+      'bio': bio,
+      'subjects': subjects,
+      'hourly_rate': hourlyRate,
+      'location_name': locationName,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
   }
 
@@ -97,6 +166,12 @@ class UserProfile {
     String? phone,
     String? photoUrl,
     bool? isVerified,
+    String? bio,
+    List<String>? subjects,
+    int? hourlyRate,
+    String? locationName,
+    double? latitude,
+    double? longitude,
   }) {
     return UserProfile(
       id: id,
@@ -106,6 +181,12 @@ class UserProfile {
       phone: phone ?? this.phone,
       photoUrl: photoUrl ?? this.photoUrl,
       isVerified: isVerified ?? this.isVerified,
+      bio: bio ?? this.bio,
+      subjects: subjects ?? this.subjects,
+      hourlyRate: hourlyRate ?? this.hourlyRate,
+      locationName: locationName ?? this.locationName,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       createdAt: createdAt,
     );
   }
@@ -113,6 +194,37 @@ class UserProfile {
   static String? _nullableString(Object? value) {
     final text = value?.toString().trim() ?? '';
     return text.isEmpty ? null : text;
+  }
+
+  static int? _nullableInt(Object? value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    return int.tryParse(value.toString().replaceAll(RegExp(r'[^0-9-]'), ''));
+  }
+
+  static double? _nullableDouble(Object? value) {
+    if (value == null) return null;
+    if (value is double) return value;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString());
+  }
+
+  static List<String> _stringList(Object? value) {
+    if (value is List) {
+      return value
+          .map((item) => item.toString().trim())
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    if (value is String && value.trim().isNotEmpty) {
+      // Fallback bila kolom disimpan sebagai teks dipisah koma.
+      return value
+          .split(',')
+          .map((item) => item.trim())
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    return const <String>[];
   }
 
   static DateTime? _parseDate(Object? value) {

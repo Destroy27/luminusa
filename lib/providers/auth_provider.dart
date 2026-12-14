@@ -1,9 +1,10 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 
 import '../models/app_failure.dart';
 import '../models/user_profile.dart';
 import '../models/user_role.dart';
 import '../repositories/auth_repository.dart';
+import '../repositories/profile_repository.dart';
 import '../services/app_config.dart';
 
 /// Status sesi pengguna di aplikasi.
@@ -27,9 +28,11 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider({
     required this.repository,
     required this.config,
-  });
+    ProfileRepository? profileRepository,
+  }) : profileRepository = profileRepository ?? ProfileRepository();
 
   final AuthRepository repository;
+  final ProfileRepository profileRepository;
   final AppConfig config;
 
   AuthStatus _status = AuthStatus.checking;
@@ -162,6 +165,58 @@ class AuthProvider extends ChangeNotifier {
       _profile = null;
       _status = AuthStatus.signedOut;
       _end();
+    }
+  }
+
+  /// Menyimpan profil pengajar (T07). Mengembalikan `true` bila berhasil.
+  Future<bool> saveTeacherProfile({
+    required String fullName,
+    required String phone,
+    required String bio,
+    required List<String> subjects,
+    required int hourlyRate,
+    required String locationName,
+  }) async {
+    final current = _profile;
+    if (_isBusy || current == null) return false;
+    if (!_guardConfigured()) return false;
+
+    _begin();
+    try {
+      final updated = current.copyWith(
+        fullName: fullName.trim(),
+        phone: phone.trim().isEmpty ? null : phone.trim(),
+        bio: bio.trim().isEmpty ? null : bio.trim(),
+        subjects: subjects,
+        hourlyRate: hourlyRate,
+        locationName: locationName.trim().isEmpty ? null : locationName.trim(),
+      );
+      _profile = await profileRepository.updateTeacherProfile(updated);
+      _noticeMessage = 'Profil pengajar berhasil disimpan.';
+      return true;
+    } on AppFailure catch (failure) {
+      _errorMessage = failure.message;
+      return false;
+    } catch (error) {
+      debugPrint('AuthProvider: simpan profil gagal ($error)');
+      _errorMessage = 'Profil gagal disimpan. Coba lagi.';
+      return false;
+    } finally {
+      _end();
+    }
+  }
+
+  /// Memuat ulang profil dari server.
+  Future<void> refreshProfile() async {
+    if (!isConfigured || _isBusy) return;
+    try {
+      final stored = await repository.currentProfile();
+      if (stored != null) {
+        _profile = stored;
+        notifyListeners();
+      }
+    } catch (error) {
+      debugPrint('AuthProvider: refresh profil gagal ($error)');
     }
   }
 
