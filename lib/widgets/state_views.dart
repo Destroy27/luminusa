@@ -6,10 +6,7 @@ import '../theme/app_spacing.dart';
 /// Jenis pesan untuk [InlineMessage].
 enum MessageKind { info, success, error }
 
-/// Kotak pesan kecil di dalam halaman, misalnya error login atau petunjuk .env.
-///
-/// Berbeda dengan SnackBar, pesan ini menetap sampai pengguna membacanya,
-/// sehingga cocok untuk kesalahan form yang perlu diperbaiki.
+/// Kotak pesan kecil di dalam halaman.
 class InlineMessage extends StatelessWidget {
   const InlineMessage({
     super.key,
@@ -25,17 +22,21 @@ class InlineMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color background, Color foreground, IconData icon) = switch (kind) {
-      MessageKind.info => (AppColors.infoSurface, AppColors.navy, Icons.info_outline),
+      MessageKind.info => (
+        AppColors.infoSurface,
+        AppColors.navy,
+        Icons.info_outline,
+      ),
       MessageKind.success => (
-          AppColors.successSurface,
-          AppColors.success,
-          Icons.check_circle_outline,
-        ),
+        AppColors.successSurface,
+        AppColors.success,
+        Icons.check_circle_outline,
+      ),
       MessageKind.error => (
-          AppColors.dangerSurface,
-          AppColors.danger,
-          Icons.error_outline,
-        ),
+        AppColors.dangerSurface,
+        AppColors.danger,
+        Icons.error_outline,
+      ),
     };
 
     return Container(
@@ -105,7 +106,7 @@ class LoadingView extends StatelessWidget {
   }
 }
 
-/// Tampilan saat data kosong, misalnya belum ada pengajar atau pesanan.
+/// Tampilan saat data kosong.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -125,42 +126,64 @@ class EmptyStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 44, color: AppColors.textSecondary),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.hasBoundedHeight && constraints.maxHeight < 240;
+
+        final padding = compact ? AppSpacing.sm : AppSpacing.lg;
+        final iconSize = compact ? 32.0 : 44.0;
+        final mainGap = compact ? AppSpacing.sm : AppSpacing.md;
+        final actionGap = compact ? AppSpacing.sm : AppSpacing.lg;
+
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.hasBoundedHeight
+                  ? constraints.maxHeight
+                  : 0,
             ),
-            if (message != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(padding),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: iconSize, color: AppColors.textSecondary),
+                    SizedBox(height: mainGap),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    if (message != null) ...[
+                      SizedBox(height: AppSpacing.xs),
+                      Text(
+                        message!,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                    if (actionLabel != null && onAction != null) ...[
+                      SizedBox(height: actionGap),
+                      OutlinedButton(
+                        onPressed: onAction,
+                        child: Text(actionLabel!),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ],
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              OutlinedButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
-            ],
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-/// Tampilan saat data gagal dimuat, lengkap dengan tombol coba lagi.
+/// Tampilan saat data gagal dimuat.
 class ErrorStateView extends StatelessWidget {
   const ErrorStateView({
     super.key,
@@ -178,35 +201,61 @@ class ErrorStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.cloud_off_outlined,
-              size: 44,
-              color: AppColors.danger,
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact =
+            constraints.hasBoundedHeight && constraints.maxHeight < 240;
+
+        final padding = compact ? AppSpacing.sm : AppSpacing.lg;
+        final iconSize = compact ? 32.0 : 44.0;
+        final mainGap = compact ? AppSpacing.sm : AppSpacing.md;
+        final actionGap = compact ? AppSpacing.sm : AppSpacing.lg;
+
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.hasBoundedHeight
+                  ? constraints.maxHeight
+                  : 0,
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              OutlinedButton(
-                onPressed: onRetry,
-                child: Text(retryLabel),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(padding),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.cloud_off_outlined,
+                      size: iconSize,
+                      color: AppColors.danger,
+                    ),
+                    SizedBox(height: mainGap),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    if (onRetry != null) ...[
+                      SizedBox(height: actionGap),
+                      OutlinedButton(
+                        onPressed: onRetry,
+                        child: Text(retryLabel),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ],
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,40 +1,85 @@
 import 'package:flutter/material.dart';
 
-/// Palet warna Luminusa: navy sebagai warna utama, putih sebagai latar.
-///
+/// Palet warna Luminusa, mengikuti brand board (logo, palet, dan mockup).
 /// Semua warna dikumpulkan di sini supaya perubahan tema cukup di satu tempat.
 /// Tema lengkap dipasang lewat [ThemeData] di `app_theme.dart`.
 class AppColors {
   const AppColors._();
 
-  /// Navy utama untuk AppBar, tombol utama, dan teks judul.
-  static const Color navy = Color(0xFF0B2545);
+  // ---- Warna brand (persis seperti di brand board) ----
 
-  /// Navy lebih gelap untuk status bar dan header.
-  static const Color navyDark = Color(0xFF061A33);
+  /// Luminusa Blue.
+  static const Color brandBlue = Color(0xFF4A7BFF);
 
-  /// Navy muda untuk aksen, ikon sekunder, dan garis fokus.
-  static const Color navyLight = Color(0xFF2E5A94);
+  /// Luminusa Purple, ujung gradien pada logo dan banner.
+  static const Color brandPurple = Color(0xFFA855F7);
 
-  /// Latar halaman yang lembut agar kartu putih tetap terlihat.
-  static const Color background = Color(0xFFF5F7FB);
+  /// Luminusa Gold, untuk bintang, rating, dan aksen.
+  static const Color brandGold = Color(0xFFFBBF24);
 
+  /// Soft White, latar halaman.
+  static const Color softWhite = Color(0xFFF8FAFF);
+
+  /// Deep Navy, teks utama dan latar gelap.
+  static const Color deepNavy = Color(0xFF1E1B4B);
+
+  // ---- Warna aksi (diturunkan dari brandBlue) ----
+  // Putih di atas #4A7BFF hanya berkontras sekitar 3,8:1, di bawah batas 4,5:1
+  // untuk teks kecil. Tombol, tautan, dan teks biru memakai biru yang sedikit
+  // lebih tua ini. Untuk memakai biru brand apa adanya, ganti nilai [primary].
+
+  static const Color primary = Color(0xFF3563E9);
+
+  /// Biru tua untuk teks di atas chip atau latar terang.
+  static const Color primaryDark = Color(0xFF2748C4);
+
+  /// Biru brand, untuk ikon, gradien, dan aksen besar.
+  static const Color primaryLight = brandBlue;
+
+  // ---- Alias lama ----
+  // Kode slice lain masih memanggil `AppColors.navy*`. Nama dipertahankan agar
+  // tidak ada file milik anggota lain yang perlu diubah. Pakai nama baru di
+  // atas untuk kode baru.
+  static const Color navy = primary;
+  static const Color navyDark = deepNavy;
+  static const Color navyLight = brandPurple;
+
+  // ---- Latar dan permukaan ----
+
+  static const Color background = softWhite;
   static const Color surface = Colors.white;
 
-  /// Teks utama.
-  static const Color textPrimary = Color(0xFF10233D);
+  /// Latar chip, banner informasi, dan ikon menu. Tint biru muda.
+  static const Color infoSurface = Color(0xFFE8EEFF);
 
-  /// Teks penjelas, hint, dan label.
-  static const Color textSecondary = Color(0xFF5A6B80);
+  // ---- Teks ----
 
-  static const Color border = Color(0xFFDCE3EC);
+  static const Color textPrimary = deepNavy;
+  static const Color textSecondary = Color(0xFF5B5F82);
 
-  static const Color success = Color(0xFF1B7F4B);
+  // ---- Garis dan pembatas ----
+
+  static const Color border = Color(0xFFD9E1F5);
+  static const Color cardBorder = Color(0xFFE6EBF8);
+  static const Color divider = Color(0xFFE6EBF8);
+  static const Color inputBorder = Color(0xFFC5CFEA);
+
+  // ---- Aksen ----
+
+  /// Latar avatar inisial dan teks di atasnya.
+  static const Color accent = brandGold;
+  static const Color onAccent = deepNavy;
+
+  /// Ikon bintang rating.
+  static const Color star = brandGold;
+
+  // ---- Status ----
+
+  static const Color success = Color(0xFF14632F);
   static const Color warning = Color(0xFF9A6400);
   static const Color danger = Color(0xFFB3261E);
 
-  /// Latar lembut untuk banner informasi dan pesan error.
-  static const Color infoSurface = Color(0xFFEAF1FA);
-  static const Color dangerSurface = Color(0xFFFDECEA);
   static const Color successSurface = Color(0xFFE8F5EE);
+  static const Color dangerSurface = Color(0xFFFDECEA);
+  static const Color warningSurface = Color(0xFFFFF3DC);
 }

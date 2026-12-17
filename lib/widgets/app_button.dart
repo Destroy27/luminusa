@@ -23,34 +23,37 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !isLoading;
+
+    final Widget buttonContent = isLoading
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Text('Memproses...'),
+            ],
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 20),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Text(label),
+            ],
+          );
+
     return FilledButton(
       onPressed: enabled ? onPressed : null,
-      child: isLoading
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Text('Memproses...'),
-              ],
-            )
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 20),
-                  const SizedBox(width: AppSpacing.sm),
-                ],
-                Text(label),
-              ],
-            ),
+      child: FittedBox(fit: BoxFit.scaleDown, child: buttonContent),
     );
   }
 }
