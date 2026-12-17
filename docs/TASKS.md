@@ -11,7 +11,7 @@ Pembagian tugas tim 4 orang. Pembagian dibuat **per fitur (vertical slice)**: se
 | 1 | 2415051074 - Gede Pasek Ary Sugiantara | @Destroy27 | T01, T05-T09 | **Slice A:** Pondasi project, Login & Register multi-peran, profil pengajar, upload KTM, panel verifikasi admin | `lib/screens/auth/`, `lib/screens/profile/`, `lib/screens/admin/`, `auth_provider.dart`, `auth_repository.dart`, `profile_repository.dart` |
 | 2 | 2415051054 - Kusuma | @Shizuu2006 | T02, T10-T15 | **Slice B:** Skema database, pencarian pengajar (GPS, mapel, jadwal), detail pengajar, ulasan | `supabase/`, `lib/screens/search/`, `lib/screens/teacher_detail/`, `lib/services/location_service.dart`, `teacher_repository.dart`, `review_repository.dart` |
 | 3 | 2415051117 - Nova | @kadeknova761-beep | T03, T16-T20, T28 | **Slice C:** Tema & komponen UI, pemesanan sesi, daftar pesanan orang tua & pengajar, pengingat sesi, halaman About | `lib/theme/`, `lib/widgets/`, `lib/screens/booking/`, `lib/screens/about/`, `booking_provider.dart`, `booking_repository.dart` |
-| 4 | 2415051066 - Adrian | @GadingAnanta | T04, T21-T25 | **Slice D:** Koneksi Supabase & navigasi, laporan perkembangan, bank soal & latihan, draf lokal | `lib/services/supabase_service.dart`, `lib/routes/`, `lib/screens/report/`, `lib/screens/practice/`, `report_provider.dart`, `question_repository.dart` |
+| 4 | 2415051066 - Adrian | @GadingAnanta | T04, T21-T25 | **Slice D:** Koneksi Supabase & navigasi, laporan perkembangan, bank soal & latihan, draf lokal | `lib/services/supabase_service.dart`, `lib/routes/`, `lib/screens/report/`, `lib/screens/practice/`, `lib/models/report.dart`, `lib/repositories/report_repository.dart`, `report_provider.dart`, `question_repository.dart` |
 
 **Ketua kelompok:** Gede Pasek Ary Sugiantara (2415051074)
 
@@ -71,7 +71,7 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 
 | ID | Deskripsi | PJ | Kriteria uji di HP | Dependensi | Status |
 | --- | --- | --- | --- | --- | --- |
-| T21 | Model `Report` dan `ReportRepository` | Anggota 4 | Laporan uji tersimpan dan terbaca dari Supabase | T02, T04 | Belum |
+| T21 | Model `Report` dan `ReportRepository` | Anggota 4 | Laporan uji tersimpan dan terbaca dari Supabase | T02, T04 | Proses |
 | T22 | Screen Isi Laporan (materi, tingkat pemahaman, catatan) dengan **draf lokal** agar isian tidak hilang saat keluar | Anggota 4 | Draf tetap ada setelah aplikasi ditutup; laporan terkirim saat disimpan | T21, T19 | Belum |
 | T23 | Screen Daftar dan Detail Laporan untuk orang tua | Anggota 4 | Laporan dari pengajar tampil berurutan per tanggal | T21 | Belum |
 | T24 | Model `Question`, `QuestionRepository`, dan isi awal soal (per mapel) | Anggota 4 | Soal tampil per mapel dari database | T02, T04 | Belum |
