@@ -76,35 +76,12 @@ class _BrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: AppColors.navy,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          ),
-          child: const Icon(
-            Icons.auto_stories_outlined,
-            color: Colors.white,
-            size: 32,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Luminusa',
-          style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 0.2),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Belajar didampingi, di sekitar rumah.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall,
-        ),
-      ],
+    return Center(
+      child: Image.asset(
+        'assets/images/logo_full.png',
+        height: 210,
+        semanticLabel: 'Luminusa',
+      ),
     );
   }
 }

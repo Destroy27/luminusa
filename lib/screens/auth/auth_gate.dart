@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../home/home_screen.dart';
 import 'login_screen.dart';
@@ -31,28 +30,16 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: AppColors.navy,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-              ),
-              child: const Icon(
-                Icons.auto_stories_outlined,
-                color: Colors.white,
-                size: 36,
-              ),
+            Image.asset(
+              'assets/images/logo_full.png',
+              width: 240,
+              semanticLabel: 'Luminusa',
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text('Luminusa', style: theme.textTheme.headlineSmall),
             const SizedBox(height: AppSpacing.lg),
             const SizedBox(
               width: 24,

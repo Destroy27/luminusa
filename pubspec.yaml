@@ -29,6 +29,8 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: 0.14.4
+  flutter_native_splash: 2.4.8
 
 flutter:
   uses-material-design: true
@@ -37,6 +39,8 @@ flutter:
   # File ini diabaikan git, jadi kunci tidak ikut ter-commit.
   assets:
     - .env
+    - assets/images/logo_header.png
+    - assets/images/logo_full.png
 
   # Font Plus Jakarta Sans (lisensi OFL, lihat assets/fonts/OFL.txt).
   # Disertakan langsung agar tampil di HP tanpa internet dan di flutter test.
