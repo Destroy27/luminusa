@@ -3,25 +3,27 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 
-/// Tema dasar Luminusa (Material 3, nuansa navy dan putih).
-///
-/// Tema ini sengaja dibuat sederhana dan stabil: warna, bentuk tombol, kartu,
-/// kolom input, dan pesan. Penyempurnaan visual lanjutan ada di T03.
+/// Tema Luminusa (Material 3) mengikuti brand board: biru dan ungu di atas
+/// latar putih lembut. Font Plus Jakarta Sans disertakan sebagai aset
+/// (`assets/fonts`), jadi tampil juga saat HP tidak punya internet.
 class AppTheme {
   const AppTheme._();
 
+  /// Nama keluarga font yang didaftarkan di `pubspec.yaml`.
+  static const String fontFamily = 'PlusJakartaSans';
+
   static ThemeData get light {
     final base = ColorScheme.fromSeed(
-      seedColor: AppColors.navy,
+      seedColor: AppColors.primary,
       brightness: Brightness.light,
     );
 
     final colorScheme = base.copyWith(
-      primary: AppColors.navy,
+      primary: AppColors.primary,
       onPrimary: Colors.white,
       primaryContainer: AppColors.infoSurface,
-      onPrimaryContainer: AppColors.navy,
-      secondary: AppColors.navyLight,
+      onPrimaryContainer: AppColors.primaryDark,
+      secondary: AppColors.brandPurple,
       onSecondary: Colors.white,
       surface: AppColors.surface,
       onSurface: AppColors.textPrimary,
@@ -31,28 +33,29 @@ class AppTheme {
     );
 
     final textTheme = _textTheme(
-      ThemeData(useMaterial3: true, colorScheme: colorScheme).textTheme,
+      ThemeData(
+        useMaterial3: true,
+        colorScheme: colorScheme,
+        fontFamily: fontFamily,
+      ).textTheme,
     );
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
       textTheme: textTheme,
       visualDensity: VisualDensity.standard,
-      appBarTheme: const AppBarThemeData(
-        centerTitle: true,
+      appBarTheme: AppBarThemeData(
+        centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.navy,
+        backgroundColor: AppColors.background,
+        foregroundColor: AppColors.textPrimary,
         surfaceTintColor: Colors.transparent,
-        titleTextStyle: TextStyle(
-          color: AppColors.navy,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-        ),
-        iconTheme: IconThemeData(color: AppColors.navy),
+        titleTextStyle: _label(16, FontWeight.w700, AppColors.textPrimary),
+        iconTheme: const IconThemeData(color: AppColors.textPrimary),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
@@ -61,25 +64,22 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          side: const BorderSide(color: AppColors.border),
+          side: const BorderSide(color: AppColors.cardBorder),
         ),
       ),
       dividerTheme: const DividerThemeData(
-        color: AppColors.border,
+        color: AppColors.divider,
         thickness: 1,
         space: 1,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.navy,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.border,
           disabledForegroundColor: AppColors.textSecondary,
           minimumSize: const Size.fromHeight(52),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: _label(16, FontWeight.w700),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
@@ -87,13 +87,11 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy,
+          foregroundColor: AppColors.primaryDark,
+          backgroundColor: Colors.white,
           minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: AppColors.navy),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          side: const BorderSide(color: AppColors.primary, width: 1.5),
+          textStyle: _label(16, FontWeight.w700),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
@@ -101,83 +99,124 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.navy,
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          foregroundColor: AppColors.primary,
+          textStyle: _label(14, FontWeight.w700),
         ),
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.md - 2,
           vertical: AppSpacing.md,
         ),
         hintStyle: const TextStyle(color: AppColors.textSecondary),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
-        floatingLabelStyle: const TextStyle(color: AppColors.navy),
+        floatingLabelStyle: const TextStyle(color: AppColors.primary),
         prefixIconColor: AppColors.textSecondary,
         suffixIconColor: AppColors.textSecondary,
-        border: _border(AppColors.border),
-        enabledBorder: _border(AppColors.border),
-        focusedBorder: _border(AppColors.navy, width: 1.6),
+        border: _border(AppColors.inputBorder),
+        enabledBorder: _border(AppColors.inputBorder),
+        focusedBorder: _border(AppColors.primary, width: 1.6),
         errorBorder: _border(AppColors.danger),
         focusedErrorBorder: _border(AppColors.danger, width: 1.6),
         errorStyle: const TextStyle(color: AppColors.danger),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.infoSurface,
-        labelStyle: const TextStyle(
-          color: AppColors.navy,
-          fontWeight: FontWeight.w600,
+        selectedColor: AppColors.primary,
+        checkmarkColor: Colors.white,
+        labelStyle: _label(
+          12,
+          FontWeight.w600,
+          WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? Colors.white
+                : AppColors.primaryDark,
+          ),
         ),
+        secondaryLabelStyle: _label(12, FontWeight.w600, Colors.white),
         side: BorderSide.none,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(999),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.infoSurface,
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 22,
+            color: selected ? AppColors.primary : AppColors.textSecondary,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return _label(
+            11,
+            selected ? FontWeight.w800 : FontWeight.w600,
+            selected ? AppColors.primary : AppColors.textSecondary,
+          );
+        }),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.navyDark,
-        contentTextStyle: const TextStyle(color: Colors.white),
+        backgroundColor: AppColors.deepNavy,
+        contentTextStyle: _label(14, FontWeight.w500, Colors.white),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.navy,
+        color: AppColors.primary,
       ),
+    );
+  }
+
+  /// Gaya teks untuk tombol, label, dan judul kecil.
+  ///
+  /// Keluarga font ditulis eksplisit karena gaya teks tombol menggantikan
+  /// (bukan menumpang pada) gaya bawaan tema.
+  static TextStyle _label(double size, FontWeight weight, [Color? color]) {
+    return TextStyle(
+      fontFamily: fontFamily,
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
     );
   }
 
   static OutlineInputBorder _border(Color color, {double width = 1}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusSm + 2),
       borderSide: BorderSide(color: color, width: width),
     );
   }
 
   static TextTheme _textTheme(TextTheme base) {
-    return base
-        .copyWith(
-          headlineSmall: base.headlineSmall?.copyWith(
-            color: AppColors.navy,
-            fontWeight: FontWeight.w700,
-          ),
-          titleLarge: base.titleLarge?.copyWith(
-            color: AppColors.navy,
-            fontWeight: FontWeight.w700,
-          ),
-          titleMedium: base.titleMedium?.copyWith(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
-          bodyLarge: base.bodyLarge?.copyWith(color: AppColors.textPrimary),
-          bodyMedium: base.bodyMedium?.copyWith(color: AppColors.textPrimary),
-          bodySmall: base.bodySmall?.copyWith(color: AppColors.textSecondary),
-        )
-        .apply(
-          bodyColor: AppColors.textPrimary,
-          displayColor: AppColors.navy,
-        );
+    // Warna dasar dipasang lebih dulu, lalu gaya tertentu ditimpa, supaya
+    // bodySmall tetap berwarna teks sekunder.
+    final applied = base.apply(
+      fontFamily: fontFamily,
+      bodyColor: AppColors.textPrimary,
+      displayColor: AppColors.textPrimary,
+    );
+
+    return applied.copyWith(
+      headlineSmall: applied.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
+      titleLarge: applied.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      titleMedium: applied.titleMedium?.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+      bodySmall: applied.bodySmall?.copyWith(
+        color: AppColors.textSecondary,
+        fontSize: 13,
+      ),
+    );
   }
 }
