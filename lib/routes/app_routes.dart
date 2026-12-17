@@ -11,4 +11,5 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String teacherProfileForm = '/profile/teacher';
   static const String adminVerification = '/admin/verification';
+  static const String teacherSearch = '/teachers/search';
 }
