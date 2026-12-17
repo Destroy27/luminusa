@@ -33,7 +33,7 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 | T01 | Buat project Flutter, susun folder `lib/` sesuai arsitektur, pasang dependensi, siapkan `.gitignore` dan `.env.example`, push ke GitHub | Anggota 1 | `flutter run` menampilkan halaman awal tanpa error; `.env` tidak ikut ter-commit | — | Belum |
 | T02 | Buat proyek Supabase, tabel inti (profil, pengajar, pesanan, laporan, ulasan, soal), RLS dasar per peran, simpan SQL di `supabase/` | Anggota 2 | Tabel muncul di dashboard Supabase; data uji bisa dimasukkan dan dibatasi sesuai peran | T01 (opsional) | Belum |
 | T03 | Tema aplikasi dan komponen UI bersama: tombol, kartu, indikator loading, tampilan data kosong, tampilan error | Anggota 3 | Komponen bisa dipanggil dari halaman uji dan tampil konsisten | T01 | Belum |
-| T04 | `SupabaseService` (baca konfigurasi dari `.env`), navigasi dasar, dan bottom navigation per peran | Anggota 4 | Aplikasi terhubung ke Supabase; menu berbeda tampil sesuai peran | T01, T02 | Belum |
+| T04 | `SupabaseService` (baca konfigurasi dari `.env`), navigasi dasar, dan bottom navigation per peran | Anggota 4 | Aplikasi terhubung ke Supabase; menu berbeda tampil sesuai peran | T01, T02 | Selesai |
 
 ### Tahap 2A — Slice A: Autentikasi & Verifikasi Pengajar (Anggota 1)
 

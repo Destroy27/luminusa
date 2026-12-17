@@ -14,8 +14,15 @@ import '../../widgets/state_views.dart';
 ///
 /// Fitur milik slice lain ditandai "Segera hadir" dan belum dibuat di tahap ini
 /// (T01, T05, T06).
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,9 @@ class HomeScreen extends StatelessWidget {
     final profile = provider.profile;
 
     if (profile == null) {
-      return const Scaffold(body: LoadingView(message: 'Menyiapkan beranda...'));
+      return const Scaffold(
+        body: LoadingView(message: 'Menyiapkan beranda...'),
+      );
     }
 
     final entries = _menuFor(profile.role);
@@ -96,13 +105,32 @@ class HomeScreen extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.md),
           if (!provider.isConfigured)
-            InlineMessage(
-              message: provider.setupHint,
-              kind: MessageKind.info,
-            ),
+            InlineMessage(message: provider.setupHint, kind: MessageKind.info),
         ],
       ),
+      bottomNavigationBar: RoleNavigationBar(
+        role: profile.role,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onDestinationSelected,
+      ),
     );
+  }
+
+  Future<void> _onDestinationSelected(int index) async {
+    if (index == _selectedIndex) return;
+
+    final profile = context.read<AuthProvider>().profile;
+    if (profile == null) return;
+
+    setState(() => _selectedIndex = index);
+
+    if (profile.role == UserRole.admin) {
+      await Navigator.of(context).pushNamed(AppRoutes.adminVerification);
+    } else {
+      await Navigator.of(context).pushNamed(AppRoutes.profile);
+    }
+
+    if (mounted) setState(() => _selectedIndex = 0);
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -169,7 +197,7 @@ class HomeScreen extends StatelessWidget {
         ];
       case UserRole.pengajar:
         return const [
-                    _MenuEntry(
+          _MenuEntry(
             icon: Icons.assignment_outlined,
             title: 'Profil & verifikasi',
             subtitle: 'Lengkapi bio, mapel, tarif, dan unggah KTM',
@@ -216,6 +244,44 @@ class HomeScreen extends StatelessWidget {
           ),
         ];
     }
+  }
+}
+
+/// Navigasi bawah dasar yang menyesuaikan peran pengguna (T04).
+class RoleNavigationBar extends StatelessWidget {
+  const RoleNavigationBar({
+    super.key,
+    required this.role,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  final UserRole role;
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isAdmin = role == UserRole.admin;
+
+    return NavigationBar(
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      destinations: [
+        const NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Beranda',
+        ),
+        NavigationDestination(
+          icon: Icon(
+            isAdmin ? Icons.verified_user_outlined : Icons.person_outline,
+          ),
+          selectedIcon: Icon(isAdmin ? Icons.verified_user : Icons.person),
+          label: isAdmin ? 'Verifikasi' : 'Profil',
+        ),
+      ],
+    );
   }
 }
 
@@ -283,7 +349,9 @@ class _GreetingCard extends StatelessWidget {
               _Pill(label: profile.role.label, icon: Icons.badge_outlined),
               if (isPengajar)
                 _Pill(
-                  label: profile.isVerified ? 'Terverifikasi' : 'Belum terverifikasi',
+                  label: profile.isVerified
+                      ? 'Terverifikasi'
+                      : 'Belum terverifikasi',
                   icon: profile.isVerified
                       ? Icons.verified_outlined
                       : Icons.hourglass_empty,

@@ -5,6 +5,7 @@ import 'package:luminusa/providers/auth_provider.dart';
 import 'package:luminusa/repositories/auth_repository.dart';
 import 'package:luminusa/screens/auth/login_screen.dart';
 import 'package:luminusa/screens/auth/register_screen.dart';
+import 'package:luminusa/screens/home/home_screen.dart';
 import 'package:luminusa/services/app_config.dart';
 import 'package:luminusa/theme/app_theme.dart';
 import 'package:provider/provider.dart';
@@ -18,10 +19,8 @@ const _testConfig = AppConfig(
 
 Widget _wrap(Widget child) {
   return ChangeNotifierProvider<AuthProvider>(
-    create: (_) => AuthProvider(
-      repository: AuthRepository(),
-      config: _testConfig,
-    ),
+    create: (_) =>
+        AuthProvider(repository: AuthRepository(), config: _testConfig),
     child: MaterialApp(theme: AppTheme.light, home: child),
   );
 }
@@ -35,6 +34,48 @@ Future<void> _pumpPhone(WidgetTester tester, Widget child) async {
 }
 
 void main() {
+  group('Navigasi bawah T04', () {
+    testWidgets('Orang tua mendapatkan menu Beranda dan Profil', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: RoleNavigationBar(
+              role: UserRole.orangTua,
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Beranda'), findsOneWidget);
+      expect(find.text('Profil'), findsOneWidget);
+      expect(find.text('Verifikasi'), findsNothing);
+    });
+
+    testWidgets('Admin mendapatkan menu Beranda dan Verifikasi', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: RoleNavigationBar(
+              role: UserRole.admin,
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Beranda'), findsOneWidget);
+      expect(find.text('Verifikasi'), findsOneWidget);
+      expect(find.text('Profil'), findsNothing);
+    });
+  });
+
   testWidgets('Login menampilkan pesan validasi saat form kosong', (
     tester,
   ) async {
@@ -60,10 +101,8 @@ void main() {
   });
 
   group('AuthProvider saat Supabase belum diisi', () {
-    AuthProvider buildProvider() => AuthProvider(
-          repository: AuthRepository(),
-          config: _testConfig,
-        );
+    AuthProvider buildProvider() =>
+        AuthProvider(repository: AuthRepository(), config: _testConfig);
 
     test('signUp memberi pesan petunjuk .env, bukan crash', () async {
       final provider = buildProvider();
