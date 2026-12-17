@@ -23,7 +23,9 @@ class HomeScreen extends StatelessWidget {
     final profile = provider.profile;
 
     if (profile == null) {
-      return const Scaffold(body: LoadingView(message: 'Menyiapkan beranda...'));
+      return const Scaffold(
+        body: LoadingView(message: 'Menyiapkan beranda...'),
+      );
     }
 
     final entries = _menuFor(profile.role);
@@ -96,10 +98,7 @@ class HomeScreen extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.md),
           if (!provider.isConfigured)
-            InlineMessage(
-              message: provider.setupHint,
-              kind: MessageKind.info,
-            ),
+            InlineMessage(message: provider.setupHint, kind: MessageKind.info),
         ],
       ),
     );
@@ -140,7 +139,7 @@ class HomeScreen extends StatelessWidget {
             icon: Icons.search,
             title: 'Cari pengajar',
             subtitle: 'Temukan mahasiswa pengajar di sekitar rumah',
-            taskId: 'T12',
+            route: AppRoutes.teacherSearch,
           ),
           _MenuEntry(
             icon: Icons.event_note_outlined,
@@ -169,7 +168,7 @@ class HomeScreen extends StatelessWidget {
         ];
       case UserRole.pengajar:
         return const [
-                    _MenuEntry(
+          _MenuEntry(
             icon: Icons.assignment_outlined,
             title: 'Profil & verifikasi',
             subtitle: 'Lengkapi bio, mapel, tarif, dan unggah KTM',
@@ -283,7 +282,9 @@ class _GreetingCard extends StatelessWidget {
               _Pill(label: profile.role.label, icon: Icons.badge_outlined),
               if (isPengajar)
                 _Pill(
-                  label: profile.isVerified ? 'Terverifikasi' : 'Belum terverifikasi',
+                  label: profile.isVerified
+                      ? 'Terverifikasi'
+                      : 'Belum terverifikasi',
                   icon: profile.isVerified
                       ? Icons.verified_outlined
                       : Icons.hourglass_empty,

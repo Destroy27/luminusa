@@ -2,6 +2,10 @@
     <!-- Supabase Auth dan database memerlukan internet. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- Lokasi hanya digunakan saat aplikasi sedang dipakai. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+
     <!-- Disiapkan untuk unggah foto KTM pada T08. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- Galeri: Android 13 ke atas memakai izin gambar, versi lama memakai storage. -->

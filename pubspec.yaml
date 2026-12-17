@@ -23,6 +23,7 @@ dependencies:
   # Konfigurasi publik dari file .env (URL + anon key Supabase).
   flutter_dotenv: ^6.0.2
   image_picker: ^1.2.4
+  geolocator: ^14.2.0
 
 dev_dependencies:
   flutter_test:
