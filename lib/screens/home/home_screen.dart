@@ -122,6 +122,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final profile = context.read<AuthProvider>().profile;
     if (profile == null) return;
 
+    if (index == 0) {
+      setState(() => _selectedIndex = 0);
+      return;
+    }
+
     setState(() => _selectedIndex = index);
 
     if (profile.role == UserRole.admin) {

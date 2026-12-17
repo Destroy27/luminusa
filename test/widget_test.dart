@@ -35,6 +35,29 @@ Future<void> _pumpPhone(WidgetTester tester, Widget child) async {
 
 void main() {
   group('Navigasi bawah T04', () {
+    testWidgets('Navigasi mengirim indeks destinasi yang diketuk', (
+      tester,
+    ) async {
+      var selectedIndex = -1;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: RoleNavigationBar(
+              role: UserRole.orangTua,
+              selectedIndex: 0,
+              onDestinationSelected: (index) => selectedIndex = index,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Profil'));
+      await tester.pump();
+
+      expect(selectedIndex, 1);
+    });
+
     testWidgets('Orang tua mendapatkan menu Beranda dan Profil', (
       tester,
     ) async {
