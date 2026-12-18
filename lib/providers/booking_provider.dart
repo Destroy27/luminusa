@@ -24,6 +24,77 @@ class BookingProvider extends ChangeNotifier {
 
   bool isBusy = false;
   String? errorMessage;
+  List<Booking> parentBookings = const [];
+  bool isLoadingParentBookings = false;
+  bool isUpdatingBooking = false;
+  String? parentBookingsError;
+
+  Future<void> loadParentBookings(String parentId) async {
+    if (isLoadingParentBookings) return;
+
+    isLoadingParentBookings = true;
+    parentBookingsError = null;
+    notifyListeners();
+
+    try {
+      parentBookings = await repository.fetchForParent(parentId);
+    } on AppFailure catch (failure) {
+      parentBookingsError = failure.message;
+    } catch (error) {
+      debugPrint('BookingProvider: gagal memuat pesanan ($error)');
+      parentBookingsError =
+          'Daftar pesanan gagal dimuat. Periksa koneksi lalu coba lagi.';
+    } finally {
+      isLoadingParentBookings = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> cancelParentBooking(String bookingId) async {
+    if (isUpdatingBooking) return false;
+
+    final bookingIndex = parentBookings.indexWhere(
+      (booking) => booking.id == bookingId,
+    );
+    if (bookingIndex == -1) {
+      parentBookingsError = 'Pesanan tidak ditemukan.';
+      notifyListeners();
+      return false;
+    }
+    if (parentBookings[bookingIndex].status != BookingStatus.menunggu) {
+      parentBookingsError =
+          'Hanya pesanan berstatus Menunggu yang dapat dibatalkan.';
+      notifyListeners();
+      return false;
+    }
+
+    isUpdatingBooking = true;
+    parentBookingsError = null;
+    notifyListeners();
+
+    try {
+      final updated = await repository.updateStatus(
+        bookingId,
+        BookingStatus.batal,
+      );
+      parentBookings = List<Booking>.unmodifiable(
+        parentBookings.map(
+          (booking) => booking.id == bookingId ? updated : booking,
+        ),
+      );
+      return true;
+    } on AppFailure catch (failure) {
+      parentBookingsError = failure.message;
+      return false;
+    } catch (error) {
+      debugPrint('BookingProvider: gagal membatalkan pesanan ($error)');
+      parentBookingsError = 'Pesanan gagal dibatalkan. Coba lagi.';
+      return false;
+    } finally {
+      isUpdatingBooking = false;
+      notifyListeners();
+    }
+  }
 
   Future<bool> createBooking({
     required String parentId,
