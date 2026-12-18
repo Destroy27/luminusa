@@ -85,7 +85,7 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pesanan saya'),
+        title: const Text('Riwayat'),
         actions: [
           IconButton(
             tooltip: 'Muat ulang',

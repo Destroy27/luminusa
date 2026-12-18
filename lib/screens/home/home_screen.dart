@@ -4,13 +4,14 @@ import 'package:provider/provider.dart';
 import '../../models/user_profile.dart';
 import '../../models/user_role.dart';
 import '../../providers/auth_provider.dart';
+import '../../routes/app_router.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/state_views.dart';
 
-/// Beranda setelah masuk. Isi menu menyesuaikan peran pengguna.
+/// Akar navigasi setelah masuk; orang tua memakai capsule nav lima tab.
 ///
 /// Fitur milik slice lain ditandai "Segera hadir" dan belum dibuat di tahap ini
 /// (T01, T05, T06).
@@ -22,6 +23,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final GlobalKey<NavigatorState> _parentNavigatorKey =
+      GlobalKey<NavigatorState>();
+
+  late final _ParentTabNavigationObserver _parentTabNavigationObserver =
+      _ParentTabNavigationObserver(_handleParentRouteChange);
+
   int _selectedIndex = 0;
 
   @override
@@ -35,40 +42,18 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    if (profile.role == UserRole.orangTua) {
+      return _buildParentShell(profile);
+    }
+
     final entries = _menuFor(profile.role);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Luminusa'),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: 'Menu akun',
-            icon: const Icon(Icons.account_circle_outlined),
-            onSelected: (value) {
-              if (value == 'profile') {
-                Navigator.of(context).pushNamed(AppRoutes.profile);
-              } else if (value == 'signout') {
-                _confirmSignOut(context);
-              }
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'profile',
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.person_outline),
-                  title: Text('Profil saya'),
-                ),
-              ),
-              PopupMenuItem(
-                value: 'signout',
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.logout),
-                  title: Text('Keluar'),
-                ),
-              ),
-            ],
+          _buildAccountMenu(
+            onProfile: () => Navigator.of(context).pushNamed(AppRoutes.profile),
           ),
         ],
       ),
@@ -87,7 +72,12 @@ class _HomeScreenState extends State<HomeScreen> {
               badge: entry.taskId == null ? null : 'Segera',
               onTap: () {
                 if (entry.route != null) {
-                  Navigator.of(context).pushNamed(entry.route!);
+                  Navigator.of(context).pushNamed(
+                    entry.route!,
+                    arguments: entry.route == AppRoutes.parentBookings
+                        ? profile.id
+                        : null,
+                  );
                   return;
                 }
                 ScaffoldMessenger.of(context)
@@ -116,11 +106,89 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _onDestinationSelected(int index) async {
-    if (index == _selectedIndex) return;
+  Widget _buildParentShell(UserProfile profile) {
+    return Scaffold(
+      appBar: _selectedIndex == 4
+          ? null
+          : AppBar(
+              title: const Text('Luminusa'),
+              actions: [
+                _buildAccountMenu(
+                  onProfile: () => _selectParentDestination(4, profile.id),
+                ),
+              ],
+            ),
+      body: Column(
+        children: [
+          if (_selectedIndex < 4)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
+              child: _GreetingCard(profile: profile, compact: true),
+            ),
+          Expanded(
+            child: Navigator(
+              key: _parentNavigatorKey,
+              initialRoute: AppRoutes.teacherSearch,
+              onGenerateInitialRoutes: (navigator, initialRoute) => [
+                AppRouter.onGenerateRoute(RouteSettings(name: initialRoute)),
+              ],
+              onGenerateRoute: AppRouter.onGenerateRoute,
+              observers: [_parentTabNavigationObserver],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: ParentCapsuleNavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          _selectParentDestination(index, profile.id);
+        },
+      ),
+    );
+  }
 
+  Widget _buildAccountMenu({required VoidCallback onProfile}) {
+    return PopupMenuButton<String>(
+      tooltip: 'Menu akun',
+      icon: const Icon(Icons.account_circle_outlined),
+      onSelected: (value) {
+        if (value == 'profile') {
+          onProfile();
+        } else if (value == 'signout') {
+          _confirmSignOut(context);
+        }
+      },
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: 'profile',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.person_outline),
+            title: Text('Profil saya'),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'signout',
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.logout),
+            title: Text('Keluar'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _onDestinationSelected(int index) async {
     final profile = context.read<AuthProvider>().profile;
     if (profile == null) return;
+
+    if (index == _selectedIndex) return;
 
     if (index == 0) {
       setState(() => _selectedIndex = 0);
@@ -136,6 +204,37 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (mounted) setState(() => _selectedIndex = 0);
+  }
+
+  void _handleParentRouteChange(String? routeName) {
+    if (!mounted || routeName == null) return;
+
+    final index = _parentDestinations.indexWhere(
+      (destination) => destination.route == routeName,
+    );
+    if (index == -1 || index == _selectedIndex) return;
+
+    setState(() => _selectedIndex = index);
+  }
+
+  Future<void> _selectParentDestination(int index, String parentId) async {
+    if (index < 0 || index >= _parentDestinations.length) return;
+
+    final navigator = _parentNavigatorKey.currentState;
+    if (navigator == null) return;
+
+    navigator.popUntil((route) => route.isFirst);
+
+    final destination = _parentDestinations[index];
+    setState(() => _selectedIndex = index);
+    if (index == 0) return;
+
+    await navigator.pushNamed(
+      destination.route,
+      arguments: destination.route == AppRoutes.parentBookings
+          ? parentId
+          : null,
+    );
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -168,38 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<_MenuEntry> _menuFor(UserRole role) {
     switch (role) {
       case UserRole.orangTua:
-        return const [
-          _MenuEntry(
-            icon: Icons.search,
-            title: 'Cari pengajar',
-            subtitle: 'Temukan mahasiswa pengajar di sekitar rumah',
-            route: AppRoutes.teacherSearch,
-          ),
-          _MenuEntry(
-            icon: Icons.event_note_outlined,
-            title: 'Pesanan saya',
-            subtitle: 'Pantau status sesi belajar anak',
-            taskId: 'T18',
-          ),
-          _MenuEntry(
-            icon: Icons.insights_outlined,
-            title: 'Laporan belajar',
-            subtitle: 'Baca catatan perkembangan setelah tiap sesi',
-            taskId: 'T23',
-          ),
-          _MenuEntry(
-            icon: Icons.quiz_outlined,
-            title: 'Bank soal & latihan',
-            subtitle: 'Latihan singkat per mata pelajaran',
-            taskId: 'T25',
-          ),
-          _MenuEntry(
-            icon: Icons.person_outline,
-            title: 'Profil saya',
-            subtitle: 'Data akun dan peran',
-            route: AppRoutes.profile,
-          ),
-        ];
+        return const [];
       case UserRole.pengajar:
         return const [
           _MenuEntry(
@@ -249,6 +317,184 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ];
     }
+  }
+}
+
+class ParentCapsuleNavigationBar extends StatelessWidget {
+  const ParentCapsuleNavigationBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.12),
+              blurRadius: 18,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            for (var index = 0; index < _parentDestinations.length; index++)
+              Expanded(
+                child: _ParentNavigationItem(
+                  destination: _parentDestinations[index],
+                  selected: selectedIndex == index,
+                  onTap: () => onDestinationSelected(index),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ParentNavigationItem extends StatelessWidget {
+  const _ParentNavigationItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _ParentDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+
+    return Tooltip(
+      message: destination.tooltip,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: destination.tooltip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+            decoration: BoxDecoration(
+              color: selected
+                  ? theme.colorScheme.primaryContainer
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(destination.icon, size: 20, color: foreground),
+                const SizedBox(height: 3),
+                Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: foreground,
+                    fontSize: 10,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ParentDestination {
+  const _ParentDestination({
+    required this.route,
+    required this.label,
+    required this.tooltip,
+    required this.icon,
+  });
+
+  final String route;
+  final String label;
+  final String tooltip;
+  final IconData icon;
+}
+
+const List<_ParentDestination> _parentDestinations = [
+  _ParentDestination(
+    route: AppRoutes.teacherSearch,
+    label: 'Cari',
+    tooltip: 'Cari Pengajar',
+    icon: Icons.search,
+  ),
+  _ParentDestination(
+    route: AppRoutes.parentBookings,
+    label: 'Riwayat',
+    tooltip: 'Riwayat',
+    icon: Icons.history,
+  ),
+  _ParentDestination(
+    route: AppRoutes.parentReports,
+    label: 'Laporan',
+    tooltip: 'Laporan Belajar',
+    icon: Icons.insights_outlined,
+  ),
+  _ParentDestination(
+    route: AppRoutes.practice,
+    label: 'Latihan',
+    tooltip: 'Bank Soal & Latihan',
+    icon: Icons.quiz_outlined,
+  ),
+  _ParentDestination(
+    route: AppRoutes.profile,
+    label: 'Profil',
+    tooltip: 'Profil Saya',
+    icon: Icons.person_outline,
+  ),
+];
+
+class _ParentTabNavigationObserver extends NavigatorObserver {
+  _ParentTabNavigationObserver(this.onRouteChanged);
+
+  final ValueChanged<String?> onRouteChanged;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    onRouteChanged(route.settings.name);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+    onRouteChanged(previousRoute?.settings.name);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    onRouteChanged(newRoute?.settings.name);
   }
 }
 
@@ -311,9 +557,10 @@ class _MenuEntry {
 }
 
 class _GreetingCard extends StatelessWidget {
-  const _GreetingCard({required this.profile});
+  const _GreetingCard({required this.profile, this.compact = false});
 
   final UserProfile profile;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -321,7 +568,7 @@ class _GreetingCard extends StatelessWidget {
     final isPengajar = profile.role == UserRole.pengajar;
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         gradient: const LinearGradient(
@@ -337,22 +584,24 @@ class _GreetingCard extends StatelessWidget {
             'Halo, ${profile.firstName}',
             style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            isPengajar
-                ? 'Siap mendampingi anak belajar hari ini?'
-                : 'Mau cari pendamping belajar untuk anak hari ini?',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: Colors.white.withValues(alpha: 0.85),
+          if (!compact) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              isPengajar
+                  ? 'Siap mendampingi anak belajar hari ini?'
+                  : 'Mau cari pendamping belajar untuk anak hari ini?',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: Colors.white.withValues(alpha: 0.85),
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
+          ],
+          SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
               _Pill(label: profile.role.label, icon: Icons.badge_outlined),
-              if (isPengajar)
+              if (!compact && isPengajar)
                 _Pill(
                   label: profile.isVerified
                       ? 'Terverifikasi'
