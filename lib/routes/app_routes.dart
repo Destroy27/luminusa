@@ -1,7 +1,6 @@
 ﻿/// Nama rute aplikasi.
 ///
-/// Navigasi dasar dan bottom navigation per peran dilengkapi pada T04; rute di
-/// sini adalah yang sudah dipakai slice A.
+/// Konstanta rute aplikasi yang dipakai oleh router dan layar.
 class AppRoutes {
   const AppRoutes._();
 
@@ -13,6 +12,7 @@ class AppRoutes {
   static const String adminVerification = '/admin/verification';
   static const String teacherSearch = '/teachers/search';
   static const String parentBookings = '/bookings/parent';
+  static const String teacherBookings = '/bookings/teacher';
   static const String parentReports = '/reports/parent';
   static const String practice = '/practice';
 }

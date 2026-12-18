@@ -74,7 +74,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (entry.route != null) {
                   Navigator.of(context).pushNamed(
                     entry.route!,
-                    arguments: entry.route == AppRoutes.parentBookings
+                    arguments:
+                        entry.route == AppRoutes.parentBookings ||
+                            entry.route == AppRoutes.teacherBookings
                         ? profile.id
                         : null,
                   );
@@ -280,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.mark_email_unread_outlined,
             title: 'Pesanan masuk',
             subtitle: 'Terima atau tolak permintaan sesi',
-            taskId: 'T19',
+            route: AppRoutes.teacherBookings,
           ),
           _MenuEntry(
             icon: Icons.edit_note_outlined,

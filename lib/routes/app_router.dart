@@ -5,6 +5,7 @@ import '../screens/auth/auth_gate.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/booking/parent_booking_list_screen.dart';
+import '../screens/booking/teacher_booking_list_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/teacher_profile_form_screen.dart';
@@ -62,6 +63,18 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => ParentBookingListScreen(parentId: parentId),
+        );
+      case AppRoutes.teacherBookings:
+        final teacherId = settings.arguments;
+        if (teacherId is! String || teacherId.trim().isEmpty) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _MissingTeacherIdScreen(),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => TeacherBookingListScreen(teacherId: teacherId),
         );
       case AppRoutes.parentReports:
         return MaterialPageRoute<void>(
@@ -137,6 +150,36 @@ class _MissingParentIdScreen extends StatelessWidget {
             children: [
               const Text(
                 'Data akun tidak tersedia. Kembali ke beranda, lalu coba lagi.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: const Text('Kembali'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MissingTeacherIdScreen extends StatelessWidget {
+  const _MissingTeacherIdScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pesanan masuk')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Data akun pengajar tidak tersedia. Kembali ke beranda, lalu coba lagi.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
