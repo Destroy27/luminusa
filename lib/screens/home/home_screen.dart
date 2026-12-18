@@ -173,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.search,
             title: 'Cari pengajar',
             subtitle: 'Temukan mahasiswa pengajar di sekitar rumah',
-            taskId: 'T12',
+            route: AppRoutes.teacherSearch,
           ),
           _MenuEntry(
             icon: Icons.event_note_outlined,
