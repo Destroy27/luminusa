@@ -87,7 +87,12 @@ class _HomeScreenState extends State<HomeScreen> {
               badge: entry.taskId == null ? null : 'Segera',
               onTap: () {
                 if (entry.route != null) {
-                  Navigator.of(context).pushNamed(entry.route!);
+                  Navigator.of(context).pushNamed(
+                    entry.route!,
+                    arguments: entry.route == AppRoutes.parentBookings
+                        ? profile.id
+                        : null,
+                  );
                   return;
                 }
                 ScaffoldMessenger.of(context)
@@ -179,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.event_note_outlined,
             title: 'Pesanan saya',
             subtitle: 'Pantau status sesi belajar anak',
-            taskId: 'T18',
+            route: AppRoutes.parentBookings,
           ),
           _MenuEntry(
             icon: Icons.insights_outlined,
