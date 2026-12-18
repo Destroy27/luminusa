@@ -127,6 +127,41 @@ create table if not exists public.reports (
     on delete cascade
 );
 
+alter table public.reports
+  add column if not exists material text,
+  add column if not exists understanding_level smallint,
+  add column if not exists notes text,
+  add column if not exists updated_at timestamptz;
+
+update public.reports
+set material = coalesce(material, ''),
+    understanding_level = coalesce(understanding_level, 1),
+    updated_at = coalesce(updated_at, now())
+where material is null
+   or understanding_level is null
+   or updated_at is null;
+
+alter table public.reports
+  alter column material set not null,
+  alter column understanding_level set not null,
+  alter column updated_at set default now(),
+  alter column updated_at set not null;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.reports'::regclass
+      and conname = 'reports_understanding_level_check'
+  ) then
+    alter table public.reports
+      add constraint reports_understanding_level_check
+      check (understanding_level between 1 and 5);
+  end if;
+end;
+$$;
+
 create index if not exists reports_parent_created_idx
   on public.reports (parent_id, created_at desc);
 
@@ -173,6 +208,9 @@ create table if not exists public.questions (
     end
   )
 );
+
+alter table public.questions
+  add column if not exists is_published boolean not null default false;
 
 create or replace function public.guard_booking_status()
 returns trigger

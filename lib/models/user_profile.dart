@@ -85,8 +85,7 @@ class UserProfile {
       hourlyRate != null ||
       (locationName != null && locationName!.trim().isNotEmpty);
 
-  String get subjectsLabel =>
-      subjects.isEmpty ? '-' : subjects.join(', ');
+  String get subjectsLabel => subjects.isEmpty ? '-' : subjects.join(', ');
 
   String get hourlyRateLabel {
     if (hourlyRate == null) return '-';
@@ -126,7 +125,9 @@ class UserProfile {
       bio: _nullableString(map['bio']),
       subjects: _stringList(map['subjects']),
       hourlyRate: _nullableInt(map['hourly_rate'] ?? map['hourlyRate']),
-      locationName: _nullableString(map['location_name'] ?? map['locationName']),
+      locationName: _nullableString(
+        map['location_name'] ?? map['locationName'],
+      ),
       latitude: _nullableDouble(map['latitude']),
       longitude: _nullableDouble(map['longitude']),
       createdAt: _parseDate(map['created_at'] ?? map['createdAt']),
@@ -161,6 +162,8 @@ class UserProfile {
       'subjects': subjects,
       'hourly_rate': hourlyRate,
       'location_name': locationName,
+      'latitude': latitude,
+      'longitude': longitude,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     };
   }

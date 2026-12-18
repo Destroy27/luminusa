@@ -161,9 +161,11 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
       );
     }
     if (provider.teachers.isEmpty) {
-      return const EmptyStateView(
+      return EmptyStateView(
         title: 'Pengajar belum ditemukan',
-        message: 'Coba ubah mata pelajaran atau jadwal yang dipilih.',
+        message: provider.sortNearestFirst
+            ? 'Belum ada pengajar berkoordinat valid dalam radius 10 km.'
+            : 'Coba ubah mata pelajaran atau jadwal yang dipilih.',
         icon: Icons.search_off,
       );
     }
@@ -172,8 +174,10 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: provider.teachers.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) =>
-          _TeacherTile(teacher: provider.teachers[index]),
+      itemBuilder: (context, index) => _TeacherTile(
+        teacher: provider.teachers[index],
+        distanceInMeters: provider.distanceForTeacher(provider.teachers[index]),
+      ),
     );
   }
 
@@ -217,9 +221,10 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
 }
 
 class _TeacherTile extends StatelessWidget {
-  const _TeacherTile({required this.teacher});
+  const _TeacherTile({required this.teacher, this.distanceInMeters});
 
   final Teacher teacher;
+  final double? distanceInMeters;
 
   @override
   Widget build(BuildContext context) {
@@ -232,6 +237,9 @@ class _TeacherTile extends StatelessWidget {
     }
     if (teacher.locationName != null) {
       details.add('Lokasi: ${teacher.locationName}');
+    }
+    if (distanceInMeters != null) {
+      details.add('Jarak: ${_formatDistance(distanceInMeters!)}');
     }
     if (teacher.hourlyRate != null) {
       details.add('Tarif: Rp ${_formatRate(teacher.hourlyRate!)} per jam');
@@ -289,5 +297,10 @@ class _TeacherTile extends StatelessWidget {
       }
     }
     return formatted.toString();
+  }
+
+  String _formatDistance(double value) {
+    if (value < 1000) return '${value.round()} m';
+    return '${(value / 1000).toStringAsFixed(1).replaceFirst('.', ',')} km';
   }
 }

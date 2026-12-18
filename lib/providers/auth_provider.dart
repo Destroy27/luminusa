@@ -4,6 +4,7 @@ import '../models/app_failure.dart';
 import '../models/user_profile.dart';
 import '../models/user_role.dart';
 import '../repositories/auth_repository.dart';
+
 import 'package:image_picker/image_picker.dart';
 
 import '../repositories/profile_repository.dart';
@@ -76,10 +77,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Masuk dengan email dan kata sandi. Mengembalikan `true` bila berhasil.
-  Future<bool> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<bool> signIn({required String email, required String password}) async {
     if (_isBusy) return false;
     if (!_guardConfigured()) return false;
 
@@ -178,6 +176,8 @@ class AuthProvider extends ChangeNotifier {
     required List<String> subjects,
     required int hourlyRate,
     required String locationName,
+    double? latitude,
+    double? longitude,
   }) async {
     final current = _profile;
     if (_isBusy || current == null) return false;
@@ -192,6 +192,8 @@ class AuthProvider extends ChangeNotifier {
         subjects: subjects,
         hourlyRate: hourlyRate,
         locationName: locationName.trim().isEmpty ? null : locationName.trim(),
+        latitude: latitude,
+        longitude: longitude,
       );
       _profile = await profileRepository.updateTeacherProfile(updated);
       _noticeMessage = 'Profil pengajar berhasil disimpan.';
@@ -215,7 +217,10 @@ class AuthProvider extends ChangeNotifier {
     if (!_guardConfigured()) return false;
     _begin();
     try {
-      _profile = await profileRepository.uploadKtm(profile: current, file: file);
+      _profile = await profileRepository.uploadKtm(
+        profile: current,
+        file: file,
+      );
       _noticeMessage = 'Foto KTM berhasil diunggah. Menunggu verifikasi admin.';
       return true;
     } on AppFailure catch (failure) {
@@ -236,13 +241,21 @@ class AuthProvider extends ChangeNotifier {
   }
 
   /// Setujui/tolak pengajar (T09, admin).
-  Future<bool> verifyTeacher({required String userId, required bool verified}) async {
+  Future<bool> verifyTeacher({
+    required String userId,
+    required bool verified,
+  }) async {
     if (_isBusy) return false;
     if (!_guardConfigured()) return false;
     _begin();
     try {
-      await profileRepository.setTeacherVerification(userId: userId, verified: verified);
-      _noticeMessage = verified ? 'Pengajar disetujui.' : 'Status verifikasi pengajar dibatalkan.';
+      await profileRepository.setTeacherVerification(
+        userId: userId,
+        verified: verified,
+      );
+      _noticeMessage = verified
+          ? 'Pengajar disetujui.'
+          : 'Status verifikasi pengajar dibatalkan.';
       return true;
     } on AppFailure catch (failure) {
       _errorMessage = failure.message;
@@ -255,6 +268,7 @@ class AuthProvider extends ChangeNotifier {
       _end();
     }
   }
+
   /// Memuat ulang profil dari server.
   Future<void> refreshProfile() async {
     if (!isConfigured || _isBusy) return;

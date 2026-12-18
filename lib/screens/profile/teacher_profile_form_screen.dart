@@ -1,7 +1,9 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/app_failure.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/location_service.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_text_field.dart';
@@ -11,10 +13,13 @@ import '../../widgets/state_views.dart';
 ///
 /// Menyimpan bio, mapel, tarif, dan lokasi ke tabel profiles via AuthProvider.
 class TeacherProfileFormScreen extends StatefulWidget {
-  const TeacherProfileFormScreen({super.key});
+  const TeacherProfileFormScreen({super.key, this.locationService});
+
+  final LocationService? locationService;
 
   @override
-  State<TeacherProfileFormScreen> createState() => _TeacherProfileFormScreenState();
+  State<TeacherProfileFormScreen> createState() =>
+      _TeacherProfileFormScreenState();
 }
 
 class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
@@ -25,6 +30,8 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
   final _rateController = TextEditingController();
   final _locationController = TextEditingController();
   final _subjectController = TextEditingController();
+  double? _latitude;
+  double? _longitude;
 
   final List<String> _subjects = <String>[];
   bool _initialized = false;
@@ -58,6 +65,8 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
     _bioController.text = profile.bio ?? '';
     _rateController.text = profile.hourlyRate?.toString() ?? '';
     _locationController.text = profile.locationName ?? '';
+    _latitude = profile.latitude;
+    _longitude = profile.longitude;
     _subjects
       ..clear()
       ..addAll(profile.subjects);
@@ -97,12 +106,16 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('Pilih atau tambah minimal 1 mata pelajaran.')),
+          const SnackBar(
+            content: Text('Pilih atau tambah minimal 1 mata pelajaran.'),
+          ),
         );
       return;
     }
 
-    final rate = int.parse(_rateController.text.replaceAll(RegExp(r'[^0-9]'), ''));
+    final rate = int.parse(
+      _rateController.text.replaceAll(RegExp(r'[^0-9]'), ''),
+    );
     final ok = await provider.saveTeacherProfile(
       fullName: _nameController.text,
       phone: _phoneController.text,
@@ -110,14 +123,65 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
       subjects: List<String>.from(_subjects),
       hourlyRate: rate,
       locationName: _locationController.text,
+      latitude: _latitude,
+      longitude: _longitude,
     );
 
     if (!mounted) return;
     if (ok) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Profil pengajar disimpan.')));
+        ..showSnackBar(
+          const SnackBar(content: Text('Profil pengajar disimpan.')),
+        );
       Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _captureLocation() async {
+    if (context.read<AuthProvider>().isBusy) return;
+    try {
+      final position = await (widget.locationService ?? LocationService())
+          .getCurrentPosition();
+      if (!mounted) return;
+      final label =
+          'GPS ${position.latitude.toStringAsFixed(5)}, '
+          '${position.longitude.toStringAsFixed(5)}';
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Gunakan lokasi saat ini?'),
+          content: Text('$label akan disimpan sebagai lokasi mengajar.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Gunakan lokasi'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+      setState(() {
+        _latitude = position.latitude;
+        _longitude = position.longitude;
+        _locationController.text = label;
+      });
+    } on AppFailure catch (failure) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failure.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Lokasi gagal diperoleh. Coba lagi.')),
+        );
     }
   }
 
@@ -213,7 +277,9 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
                     for (final subject in _suggestions)
                       FilterChip(
                         label: Text(subject),
-                        selected: _subjects.any((s) => s.toLowerCase() == subject.toLowerCase()),
+                        selected: _subjects.any(
+                          (s) => s.toLowerCase() == subject.toLowerCase(),
+                        ),
                         onSelected: provider.isBusy
                             ? null
                             : (selected) {
@@ -221,7 +287,9 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
                                   _addSubject(subject);
                                 } else {
                                   final match = _subjects.firstWhere(
-                                    (s) => s.toLowerCase() == subject.toLowerCase(),
+                                    (s) =>
+                                        s.toLowerCase() ==
+                                        subject.toLowerCase(),
                                     orElse: () => subject,
                                   );
                                   _removeSubject(match);
@@ -263,7 +331,9 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
                       for (final subject in _subjects)
                         InputChip(
                           label: Text(subject),
-                          onDeleted: provider.isBusy ? null : () => _removeSubject(subject),
+                          onDeleted: provider.isBusy
+                              ? null
+                              : () => _removeSubject(subject),
                         ),
                     ],
                   ),
@@ -291,6 +361,12 @@ class _TeacherProfileFormScreenState extends State<TeacherProfileFormScreen> {
                       ? 'Lokasi belum diisi.'
                       : null,
                   enabled: !provider.isBusy,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: provider.isBusy ? null : _captureLocation,
+                  icon: const Icon(Icons.my_location),
+                  label: const Text('Gunakan lokasi GPS'),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppPrimaryButton(

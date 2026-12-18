@@ -62,14 +62,13 @@ class TeacherRepository {
     }
   }
 
-  /// Urutkan hasil terfilter dari jarak terdekat; lokasi yang tidak valid
-  /// diletakkan di akhir dengan urutan asal tetap terjaga.
+  /// Tampilkan pengajar berkoordinat valid dalam radius 10 km, terdekat dahulu.
   List<Teacher> sortByDistance(
     List<Teacher> teachers, {
     required double latitude,
     required double longitude,
   }) {
-    if (!_hasValidCoordinates(latitude, longitude)) {
+    if (!_locationService.hasValidCoordinates(latitude, longitude)) {
       throw ArgumentError('Koordinat asal tidak valid.');
     }
 
@@ -78,29 +77,29 @@ class TeacherRepository {
       final teacher = teachers[index];
       final teacherLatitude = teacher.latitude;
       final teacherLongitude = teacher.longitude;
-      final distance = teacherLatitude == null || teacherLongitude == null
-          ? null
-          : _hasValidCoordinates(teacherLatitude, teacherLongitude)
-          ? _locationService.distanceInMeters(
-              startLatitude: latitude,
-              startLongitude: longitude,
-              endLatitude: teacherLatitude,
-              endLongitude: teacherLongitude,
-            )
-          : null;
-      rankedTeachers.add(_TeacherDistanceRank(teacher, distance, index));
+      if (teacherLatitude == null ||
+          teacherLongitude == null ||
+          !_locationService.hasValidCoordinates(
+            teacherLatitude,
+            teacherLongitude,
+          )) {
+        continue;
+      }
+      final distance = _locationService.distanceInMeters(
+        startLatitude: latitude,
+        startLongitude: longitude,
+        endLatitude: teacherLatitude,
+        endLongitude: teacherLongitude,
+      );
+      if (distance <= LocationService.maximumSearchDistanceMeters) {
+        rankedTeachers.add(_TeacherDistanceRank(teacher, distance, index));
+      }
     }
 
     rankedTeachers.sort((left, right) {
-      final leftDistance = left.distanceInMeters;
-      final rightDistance = right.distanceInMeters;
-      if (leftDistance == null || rightDistance == null) {
-        if (leftDistance == null && rightDistance == null) {
-          return left.originalIndex.compareTo(right.originalIndex);
-        }
-        return leftDistance == null ? 1 : -1;
-      }
-      final distanceOrder = leftDistance.compareTo(rightDistance);
+      final distanceOrder = left.distanceInMeters.compareTo(
+        right.distanceInMeters,
+      );
       return distanceOrder != 0
           ? distanceOrder
           : left.originalIndex.compareTo(right.originalIndex);
@@ -109,32 +108,44 @@ class TeacherRepository {
     return rankedTeachers.map((rank) => rank.teacher).toList(growable: false);
   }
 
-  bool _hasValidCoordinates(double latitude, double longitude) {
-    return latitude.isFinite &&
-        longitude.isFinite &&
-        latitude.abs() <= 90 &&
-        longitude.abs() <= 180;
-  }
-
   Future<List<Teacher>> _filterByAvailability(
     List<Teacher> teachers,
     DateTime availableAt,
   ) async {
-    final localTime = availableAt.toLocal();
-    final dayOfWeek = localTime.weekday % 7;
-    final minuteOfDay = localTime.hour * 60 + localTime.minute;
+    final dayOfWeek = availableAt.toLocal().weekday % 7;
     final teacherIds = teachers.map((teacher) => teacher.id).toList();
 
     final rows = await _client
         .from(availabilityTable)
-        .select('teacher_id, start_time, end_time')
+        .select('teacher_id, day_of_week, start_time, end_time, is_available')
         .eq('day_of_week', dayOfWeek)
         .eq('is_available', true)
         .inFilter('teacher_id', teacherIds);
 
+    return filterAvailableTeachers(
+      teachers: teachers,
+      availableAt: availableAt,
+      availabilityRows: (rows as List)
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .toList(growable: false),
+    );
+  }
+
+  @visibleForTesting
+  List<Teacher> filterAvailableTeachers({
+    required List<Teacher> teachers,
+    required DateTime availableAt,
+    required List<Map<String, dynamic>> availabilityRows,
+  }) {
+    final localTime = availableAt.toLocal();
+    final dayOfWeek = localTime.weekday % 7;
+    final minuteOfDay = localTime.hour * 60 + localTime.minute;
     final availableTeacherIds = <String>{};
-    for (final row in rows as List) {
-      final availability = Map<String, dynamic>.from(row as Map);
+    for (final availability in availabilityRows) {
+      if (availability['day_of_week'] != dayOfWeek ||
+          availability['is_available'] != true) {
+        continue;
+      }
       final start = _minutesAfterMidnight(availability['start_time']);
       final end = _minutesAfterMidnight(availability['end_time']);
       if (start >= 0 && start <= minuteOfDay && minuteOfDay < end) {
@@ -190,6 +201,6 @@ class _TeacherDistanceRank {
   );
 
   final Teacher teacher;
-  final double? distanceInMeters;
+  final double distanceInMeters;
   final int originalIndex;
 }

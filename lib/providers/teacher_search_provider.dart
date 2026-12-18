@@ -23,6 +23,7 @@ class TeacherSearchProvider extends ChangeNotifier {
   String _subject = '';
   DateTime? _availableAt;
   String? _errorMessage;
+  Map<String, double> _distanceByTeacherId = <String, double>{};
 
   List<Teacher> get teachers => _teachers;
   bool get isLoading => _isLoading;
@@ -31,6 +32,8 @@ class TeacherSearchProvider extends ChangeNotifier {
   String get subject => _subject;
   DateTime? get availableAt => _availableAt;
   String? get errorMessage => _errorMessage;
+  double? distanceForTeacher(Teacher teacher) =>
+      _distanceByTeacherId[teacher.id];
 
   void setSubject(String value) {
     _subject = value.trim();
@@ -44,6 +47,7 @@ class TeacherSearchProvider extends ChangeNotifier {
     _sortNearestFirst = nearestFirst ?? _sortNearestFirst;
     _isLoading = true;
     _errorMessage = null;
+    _distanceByTeacherId = <String, double>{};
     notifyListeners();
 
     try {
@@ -52,14 +56,40 @@ class TeacherSearchProvider extends ChangeNotifier {
         position = await _locationService.getCurrentPosition();
       }
 
-      _teachers = await _repository.fetchTeachers(
+      final teachers = await _repository.fetchTeachers(
         subject: _subject,
         availableAt: _availableAt,
         originLatitude: position?.latitude,
         originLongitude: position?.longitude,
       );
+      if (position == null) {
+        _teachers = teachers;
+      } else {
+        _teachers = _repository.sortByDistance(
+          teachers,
+          latitude: position.latitude,
+          longitude: position.longitude,
+        );
+        _distanceByTeacherId = <String, double>{
+          for (final teacher in _teachers)
+            if (teacher.latitude != null &&
+                teacher.longitude != null &&
+                _locationService.hasValidCoordinates(
+                  teacher.latitude!,
+                  teacher.longitude!,
+                ))
+              teacher.id: _locationService.distanceInMeters(
+                startLatitude: position.latitude,
+                startLongitude: position.longitude,
+                endLatitude: teacher.latitude!,
+                endLongitude: teacher.longitude!,
+              ),
+        };
+      }
       _hasLoaded = true;
     } catch (error) {
+      _teachers = const <Teacher>[];
+      _distanceByTeacherId = <String, double>{};
       _errorMessage = error is AppFailure
           ? error.message
           : 'Daftar pengajar gagal dimuat. Periksa koneksi lalu coba lagi.';

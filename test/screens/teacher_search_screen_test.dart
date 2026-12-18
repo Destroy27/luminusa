@@ -96,6 +96,87 @@ void main() {
     expect(repository.requestedLongitude, 115.089);
   });
 
+  testWidgets('nearest GPS results show meter and kilometer labels', (
+    tester,
+  ) async {
+    final repository = _FakeTeacherRepository(
+      teachers: const <Teacher>[
+        Teacher(
+          id: 'near',
+          fullName: 'Pengajar Dekat',
+          subjects: <String>[],
+          latitude: -8.112,
+          longitude: 115.089,
+        ),
+        Teacher(
+          id: 'farther',
+          fullName: 'Pengajar Sedikit Jauh',
+          subjects: <String>[],
+          latitude: -8.112,
+          longitude: 115.099,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherSearchScreen(
+          repository: repository,
+          locationService: _FakeLocationService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Urutkan terdekat'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jarak: 0 m'), findsOneWidget);
+    expect(find.text('Jarak: 1,1 km'), findsOneWidget);
+  });
+
+  testWidgets('nearest search shows a GPS error when location is disabled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherSearchScreen(
+          repository: _FakeTeacherRepository(),
+          locationService: _FakeLocationService(
+            failure: const AppFailure('Layanan lokasi perangkat belum aktif.'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Urutkan terdekat'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Layanan lokasi perangkat belum aktif.'), findsOneWidget);
+  });
+
+  testWidgets('nearest search explains when no valid teacher is within 10 km', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherSearchScreen(
+          repository: _FakeTeacherRepository(),
+          locationService: _FakeLocationService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Urutkan terdekat'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Belum ada pengajar berkoordinat valid dalam radius 10 km.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('tapping a teacher opens its detail screen', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -183,16 +264,27 @@ class _FakeTeacherRepository extends TeacherRepository {
     requestedLatitude = originLatitude;
     requestedLongitude = originLongitude;
     if (failure != null) throw failure!;
+    if (originLatitude != null && originLongitude != null) {
+      return sortByDistance(
+        teachers,
+        latitude: originLatitude,
+        longitude: originLongitude,
+      );
+    }
     return teachers;
   }
 }
 
 class _FakeLocationService extends LocationService {
+  _FakeLocationService({this.failure});
+
+  final Object? failure;
   int positionRequests = 0;
 
   @override
   Future<Position> getCurrentPosition() async {
     positionRequests++;
+    if (failure != null) throw failure!;
     return Position(
       latitude: -8.112,
       longitude: 115.089,

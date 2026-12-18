@@ -4,20 +4,55 @@ import 'package:geolocator/geolocator.dart';
 
 import '../models/app_failure.dart';
 
+abstract interface class LocationSource {
+  Future<bool> isLocationServiceEnabled();
+  Future<LocationPermission> checkPermission();
+  Future<LocationPermission> requestPermission();
+  Future<Position> getCurrentPosition();
+}
+
+class _GeolocatorLocationSource implements LocationSource {
+  @override
+  Future<bool> isLocationServiceEnabled() =>
+      Geolocator.isLocationServiceEnabled();
+
+  @override
+  Future<LocationPermission> checkPermission() => Geolocator.checkPermission();
+
+  @override
+  Future<LocationPermission> requestPermission() =>
+      Geolocator.requestPermission();
+
+  @override
+  Future<Position> getCurrentPosition() => Geolocator.getCurrentPosition(
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.high,
+      timeLimit: Duration(seconds: 15),
+    ),
+  );
+}
+
 /// Meminta lokasi saat aplikasi digunakan dan menghitung jarak pengajar.
 class LocationService {
+  LocationService({LocationSource? source})
+    : _source = source ?? _GeolocatorLocationSource();
+
+  static const double maximumSearchDistanceMeters = 10000;
+
+  final LocationSource _source;
+
   Future<Position> getCurrentPosition() async {
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
+      if (!await _source.isLocationServiceEnabled()) {
         throw const AppFailure(
           'Layanan lokasi perangkat belum aktif.',
           code: 'location_service_disabled',
         );
       }
 
-      var permission = await Geolocator.checkPermission();
+      var permission = await _source.checkPermission();
       if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
+        permission = await _source.requestPermission();
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever ||
@@ -28,12 +63,7 @@ class LocationService {
         );
       }
 
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
-        ),
-      );
+      return await _source.getCurrentPosition();
     } on AppFailure {
       rethrow;
     } on TimeoutException {
@@ -55,17 +85,8 @@ class LocationService {
     required double endLatitude,
     required double endLongitude,
   }) {
-    final coordinates = <double>[
-      startLatitude,
-      startLongitude,
-      endLatitude,
-      endLongitude,
-    ];
-    if (coordinates.any((coordinate) => !coordinate.isFinite) ||
-        startLatitude.abs() > 90 ||
-        endLatitude.abs() > 90 ||
-        startLongitude.abs() > 180 ||
-        endLongitude.abs() > 180) {
+    if (!hasValidCoordinates(startLatitude, startLongitude) ||
+        !hasValidCoordinates(endLatitude, endLongitude)) {
       throw ArgumentError('Koordinat lokasi tidak valid.');
     }
 
@@ -75,5 +96,12 @@ class LocationService {
       endLatitude,
       endLongitude,
     );
+  }
+
+  bool hasValidCoordinates(double latitude, double longitude) {
+    return latitude.isFinite &&
+        longitude.isFinite &&
+        latitude.abs() <= 90 &&
+        longitude.abs() <= 180;
   }
 }
