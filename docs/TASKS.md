@@ -64,7 +64,7 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 | T17 | Screen Pesan Sesi: pilih tanggal, jam, mapel, catatan untuk anak; validasi form | Anggota 3 | Jadwal bentrok atau data kosong ditolak; pesanan valid tersimpan | T16, T03 | Selesai |
 | T18 | Screen Daftar Pesanan Orang Tua dengan status (menunggu, diterima, selesai, batal) | Anggota 3 | Status pesanan tampil sesuai data dan bisa dibatalkan | T17 | Selesai |
 | T19 | Screen Pesanan Masuk Pengajar: terima, tolak, tandai sesi selesai | Anggota 3 | Perubahan status di sisi pengajar langsung terlihat di sisi orang tua | T16 | Selesai |
-| T20 | Notifikasi lokal pengingat sesi (opsional, boleh diganti pengingat di dalam aplikasi jika waktu mepet) | Anggota 3 | Pengingat muncul sebelum jadwal sesi | T18 | Belum |
+| T20 | Notifikasi lokal pengingat sesi (opsional, boleh diganti pengingat di dalam aplikasi jika waktu mepet) | Anggota 3 | Pengingat muncul sebelum jadwal sesi | T18 | Selesai |
 | T28 | Halaman About: nama aplikasi, NIM dan nama seluruh anggota | Anggota 3 | Halaman tampil lengkap dari menu | T03 | Belum |
 
 ### Tahap 2D — Slice D: Laporan & Bank Soal (Anggota 4)

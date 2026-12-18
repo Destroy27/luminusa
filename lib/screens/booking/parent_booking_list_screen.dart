@@ -14,10 +14,12 @@ class ParentBookingListScreen extends StatefulWidget {
     super.key,
     required this.parentId,
     this.repository,
+    this.parentBookingsStream,
   });
 
   final String parentId;
   final BookingRepository? repository;
+  final ParentBookingsStream? parentBookingsStream;
 
   @override
   State<ParentBookingListScreen> createState() =>
@@ -27,17 +29,32 @@ class ParentBookingListScreen extends StatefulWidget {
 class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
   late final BookingProvider _provider = BookingProvider(
     repository: widget.repository,
+    parentBookingsStream: widget.parentBookingsStream,
   );
 
   @override
   void initState() {
     super.initState();
     _provider.addListener(_handleProviderChange);
-    unawaited(_provider.loadParentBookings(widget.parentId));
+    unawaited(_provider.watchParentBookings(widget.parentId));
   }
 
   void _handleProviderChange() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final acceptedBooking = _provider.takeAcceptedBookingNotification();
+    setState(() {});
+    if (acceptedBooking != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Pesanan ${acceptedBooking.subject} diterima oleh pengajar.',
+            ),
+          ),
+        );
+      });
+    }
   }
 
   @override
@@ -82,6 +99,7 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
   @override
   Widget build(BuildContext context) {
     final bookings = _provider.parentBookings;
+    final reminders = _provider.upcomingParentReminders;
 
     return Scaffold(
       appBar: AppBar(
@@ -106,6 +124,12 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
                 children: [
                   if (_provider.parentBookingsError != null)
                     _buildInlineError(_provider.parentBookingsError!),
+                  if (_provider.parentBookingsRealtimeError != null)
+                    _buildInlineError(_provider.parentBookingsRealtimeError!),
+                  for (final booking in reminders) ...[
+                    _SessionReminderCard(booking: booking),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                   if (bookings.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
@@ -157,6 +181,49 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
       child: Text(
         message,
         style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    );
+  }
+}
+
+class _SessionReminderCard extends StatelessWidget {
+  const _SessionReminderCard({required this.booking});
+
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final localizations = MaterialLocalizations.of(context);
+    final date = booking.scheduledAt;
+    final dateLabel =
+        '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/${date.year}';
+    final timeLabel = localizations.formatTimeOfDay(
+      TimeOfDay.fromDateTime(date),
+    );
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Icon(
+            Icons.notifications_active_outlined,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Pengingat sesi', style: theme.textTheme.titleSmall),
+                Text(
+                  'Sesi ${booking.subject} dimulai pada $dateLabel pukul $timeLabel.',
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
