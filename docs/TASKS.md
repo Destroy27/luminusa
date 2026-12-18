@@ -61,7 +61,7 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 | ID | Deskripsi | PJ | Kriteria uji di HP | Dependensi | Status |
 | --- | --- | --- | --- | --- | --- |
 | T16 | Model `Booking` dan `BookingRepository` (buat, ambil, ubah status) | Anggota 3 | Pesanan baru tercatat di tabel dengan status "menunggu" | T02, T04 | Belum |
-| T17 | Screen Pesan Sesi: pilih tanggal, jam, mapel, catatan untuk anak; validasi form | Anggota 3 | Jadwal bentrok atau data kosong ditolak; pesanan valid tersimpan | T16, T03 | Belum |
+| T17 | Screen Pesan Sesi: pilih tanggal, jam, mapel, catatan untuk anak; validasi form | Anggota 3 | Jadwal bentrok atau data kosong ditolak; pesanan valid tersimpan | T16, T03 | Selesai |
 | T18 | Screen Daftar Pesanan Orang Tua dengan status (menunggu, diterima, selesai, batal) | Anggota 3 | Status pesanan tampil sesuai data dan bisa dibatalkan | T17 | Belum |
 | T19 | Screen Pesanan Masuk Pengajar: terima, tolak, tandai sesi selesai | Anggota 3 | Perubahan status di sisi pengajar langsung terlihat di sisi orang tua | T16 | Belum |
 | T20 | Notifikasi lokal pengingat sesi (opsional, boleh diganti pengingat di dalam aplikasi jika waktu mepet) | Anggota 3 | Pengingat muncul sebelum jadwal sesi | T18 | Belum |
