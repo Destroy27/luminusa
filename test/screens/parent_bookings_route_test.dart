@@ -50,6 +50,8 @@ void main() {
     for (final label in ['Cari', 'Riwayat', 'Laporan', 'Latihan', 'Profil']) {
       expect(find.text(label), findsOneWidget);
     }
+    expect(find.text('Luminusa'), findsOneWidget);
+    expect(find.text('Halo, Orang'), findsOneWidget);
 
     await tester.tap(find.text('Riwayat'));
     await tester.pumpAndSettle();
@@ -60,6 +62,8 @@ void main() {
     expect(bookingScreen.parentId, 'parent-1');
     expect(find.text('Riwayat'), findsWidgets);
     expect(find.text('Latihan'), findsOneWidget);
+    expect(find.text('Luminusa'), findsOneWidget);
+    expect(find.text('Halo, Orang'), findsOneWidget);
     expect(
       tester
           .widget<ParentCapsuleNavigationBar>(
@@ -85,15 +89,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Fitur ini sedang disiapkan pada T23.'), findsOneWidget);
     expect(find.text('Riwayat'), findsOneWidget);
+    expect(find.text('Luminusa'), findsOneWidget);
+    expect(find.text('Halo, Orang'), findsOneWidget);
 
     await tester.tap(find.text('Latihan'));
     await tester.pumpAndSettle();
     expect(find.text('Fitur ini sedang disiapkan pada T25.'), findsOneWidget);
+    expect(find.text('Luminusa'), findsOneWidget);
+    expect(find.text('Halo, Orang'), findsOneWidget);
 
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.text('Latihan'), findsOneWidget);
+    expect(find.text('Luminusa'), findsNothing);
+    expect(find.text('Halo, Orang'), findsNothing);
     provider.dispose();
   });
 
