@@ -14,8 +14,15 @@ import '../../widgets/state_views.dart';
 ///
 /// Fitur milik slice lain ditandai "Segera hadir" dan belum dibuat di tahap ini
 /// (T01, T05, T06).
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +108,34 @@ class HomeScreen extends StatelessWidget {
             InlineMessage(message: provider.setupHint, kind: MessageKind.info),
         ],
       ),
+      bottomNavigationBar: RoleNavigationBar(
+        role: profile.role,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onDestinationSelected,
+      ),
     );
+  }
+
+  Future<void> _onDestinationSelected(int index) async {
+    if (index == _selectedIndex) return;
+
+    final profile = context.read<AuthProvider>().profile;
+    if (profile == null) return;
+
+    if (index == 0) {
+      setState(() => _selectedIndex = 0);
+      return;
+    }
+
+    setState(() => _selectedIndex = index);
+
+    if (profile.role == UserRole.admin) {
+      await Navigator.of(context).pushNamed(AppRoutes.adminVerification);
+    } else {
+      await Navigator.of(context).pushNamed(AppRoutes.profile);
+    }
+
+    if (mounted) setState(() => _selectedIndex = 0);
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
@@ -215,6 +249,44 @@ class HomeScreen extends StatelessWidget {
           ),
         ];
     }
+  }
+}
+
+/// Navigasi bawah dasar yang menyesuaikan peran pengguna (T04).
+class RoleNavigationBar extends StatelessWidget {
+  const RoleNavigationBar({
+    super.key,
+    required this.role,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  final UserRole role;
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isAdmin = role == UserRole.admin;
+
+    return NavigationBar(
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      destinations: [
+        const NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Beranda',
+        ),
+        NavigationDestination(
+          icon: Icon(
+            isAdmin ? Icons.verified_user_outlined : Icons.person_outline,
+          ),
+          selectedIcon: Icon(isAdmin ? Icons.verified_user : Icons.person),
+          label: isAdmin ? 'Verifikasi' : 'Profil',
+        ),
+      ],
+    );
   }
 }
 
