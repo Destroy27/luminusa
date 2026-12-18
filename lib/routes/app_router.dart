@@ -48,21 +48,77 @@ class AppRouter {
         );
       case AppRoutes.teacherSearch:
         return MaterialPageRoute<void>(
+          settings: settings,
           builder: (_) => const TeacherSearchScreen(),
         );
       case AppRoutes.parentBookings:
         final parentId = settings.arguments;
         if (parentId is! String || parentId.trim().isEmpty) {
           return MaterialPageRoute<void>(
+            settings: settings,
             builder: (_) => const _MissingParentIdScreen(),
           );
         }
         return MaterialPageRoute<void>(
+          settings: settings,
           builder: (_) => ParentBookingListScreen(parentId: parentId),
+        );
+      case AppRoutes.parentReports:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const _ParentFeaturePlaceholder(
+            title: 'Laporan belajar',
+            taskId: 'T23',
+            icon: Icons.insights_outlined,
+          ),
+        );
+      case AppRoutes.practice:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const _ParentFeaturePlaceholder(
+            title: 'Bank soal & latihan',
+            taskId: 'T25',
+            icon: Icons.quiz_outlined,
+          ),
         );
       default:
         return null;
     }
+  }
+}
+
+class _ParentFeaturePlaceholder extends StatelessWidget {
+  const _ParentFeaturePlaceholder({
+    required this.title,
+    required this.taskId,
+    required this.icon,
+  });
+
+  final String title;
+  final String taskId;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 48),
+              const SizedBox(height: 16),
+              Text(
+                'Fitur ini sedang disiapkan pada $taskId.',
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -72,7 +128,7 @@ class _MissingParentIdScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pesanan saya')),
+      appBar: AppBar(title: const Text('Riwayat')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

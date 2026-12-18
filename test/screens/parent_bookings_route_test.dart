@@ -8,6 +8,8 @@ import 'package:luminusa/routes/app_router.dart';
 import 'package:luminusa/routes/app_routes.dart';
 import 'package:luminusa/screens/booking/parent_booking_list_screen.dart';
 import 'package:luminusa/screens/home/home_screen.dart';
+import 'package:luminusa/screens/profile/profile_screen.dart';
+import 'package:luminusa/screens/search/teacher_search_screen.dart';
 import 'package:luminusa/services/app_config.dart';
 import 'package:provider/provider.dart';
 
@@ -18,7 +20,7 @@ const _testConfig = AppConfig(
 );
 
 void main() {
-  testWidgets('menu Pesanan saya membuka daftar untuk parent aktif', (
+  testWidgets('capsule nav membuka tab dan tetap ada antarhalaman', (
     tester,
   ) async {
     final provider = AuthProvider(
@@ -45,14 +47,53 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Pesanan saya'));
+    for (final label in ['Cari', 'Riwayat', 'Laporan', 'Latihan', 'Profil']) {
+      expect(find.text(label), findsOneWidget);
+    }
+
+    await tester.tap(find.text('Riwayat'));
     await tester.pumpAndSettle();
 
     final bookingScreen = tester.widget<ParentBookingListScreen>(
       find.byType(ParentBookingListScreen),
     );
     expect(bookingScreen.parentId, 'parent-1');
-    expect(find.text('Pesanan saya'), findsOneWidget);
+    expect(find.text('Riwayat'), findsWidgets);
+    expect(find.text('Latihan'), findsOneWidget);
+    expect(
+      tester
+          .widget<ParentCapsuleNavigationBar>(
+            find.byType(ParentCapsuleNavigationBar),
+          )
+          .selectedIndex,
+      1,
+    );
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(TeacherSearchScreen), findsOneWidget);
+    expect(
+      tester
+          .widget<ParentCapsuleNavigationBar>(
+            find.byType(ParentCapsuleNavigationBar),
+          )
+          .selectedIndex,
+      0,
+    );
+
+    await tester.tap(find.text('Laporan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fitur ini sedang disiapkan pada T23.'), findsOneWidget);
+    expect(find.text('Riwayat'), findsOneWidget);
+
+    await tester.tap(find.text('Latihan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fitur ini sedang disiapkan pada T25.'), findsOneWidget);
+
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('Latihan'), findsOneWidget);
     provider.dispose();
   });
 
