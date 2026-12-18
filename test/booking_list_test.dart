@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminusa/models/booking.dart';
@@ -7,6 +9,67 @@ import 'package:luminusa/screens/booking/parent_booking_list_screen.dart';
 import 'package:luminusa/screens/booking/teacher_booking_list_screen.dart';
 
 void main() {
+  testWidgets('memberi notifikasi saat diterima dan mengingatkan sesi dekat', (
+    tester,
+  ) async {
+    final scheduledAt = DateTime.now().add(const Duration(hours: 2));
+    final repository = _WatchableBookingRepository([
+      _booking(
+        id: 'upcoming',
+        status: BookingStatus.menunggu,
+        scheduledAt: scheduledAt,
+      ),
+    ]);
+    addTearDown(repository.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ParentBookingListScreen(
+          parentId: 'parent',
+          repository: repository,
+          parentBookingsStream: repository.watchForParent,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pengingat sesi'), findsNothing);
+
+    await repository.updateStatus('upcoming', BookingStatus.diterima);
+    repository.emitParentBookings('parent');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Diterima'), findsOneWidget);
+    expect(find.text('Pengingat sesi'), findsOneWidget);
+    expect(
+      find.text('Pesanan Matematika diterima oleh pengajar.'),
+      findsOneWidget,
+    );
+  });
+
+  test('pengingat hanya tampil untuk sesi diterima dalam 24 jam', () {
+    final now = DateTime(2026, 12, 19, 10);
+    final acceptedSoon = _booking(
+      id: 'soon',
+      status: BookingStatus.diterima,
+      scheduledAt: now.add(const Duration(hours: 24)),
+    );
+    final acceptedLater = _booking(
+      id: 'later',
+      status: BookingStatus.diterima,
+      scheduledAt: now.add(const Duration(hours: 24, minutes: 1)),
+    );
+    final waitingSoon = _booking(
+      id: 'waiting',
+      status: BookingStatus.menunggu,
+      scheduledAt: now.add(const Duration(hours: 1)),
+    );
+
+    expect(shouldShowSessionReminder(acceptedSoon, now), isTrue);
+    expect(shouldShowSessionReminder(acceptedLater, now), isFalse);
+    expect(shouldShowSessionReminder(waitingSoon, now), isFalse);
+  });
+
   testWidgets('menampilkan status dan membatalkan pesanan menunggu', (
     tester,
   ) async {
@@ -160,14 +223,19 @@ void main() {
   });
 }
 
-Booking _booking({required String id, required BookingStatus status}) {
+Booking _booking({
+  required String id,
+  required BookingStatus status,
+  DateTime? scheduledAt,
+}) {
+  final start = scheduledAt ?? DateTime(2027, 1, 1, 10);
   return Booking(
     id: id,
     parentId: 'parent',
     teacherId: 'teacher',
     subject: 'Matematika',
-    scheduledAt: DateTime(2027, 1, 1, 10),
-    endAt: DateTime(2027, 1, 1, 11),
+    scheduledAt: start,
+    endAt: start.add(const Duration(hours: 1)),
     status: status,
   );
 }
@@ -218,4 +286,22 @@ class _MemoryBookingRepository implements BookingRepository {
     lastUpdated = updated;
     return updated;
   }
+}
+
+class _WatchableBookingRepository extends _MemoryBookingRepository {
+  _WatchableBookingRepository(super.bookings);
+
+  final StreamController<List<Booking>> _parentUpdates =
+      StreamController<List<Booking>>.broadcast();
+
+  Stream<List<Booking>> watchForParent(String parentId) =>
+      _parentUpdates.stream;
+
+  void emitParentBookings(String parentId) {
+    _parentUpdates.add(
+      bookings.where((booking) => booking.parentId == parentId).toList(),
+    );
+  }
+
+  Future<void> close() => _parentUpdates.close();
 }

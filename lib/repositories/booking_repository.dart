@@ -105,3 +105,22 @@ class BookingRepository {
     );
   }
 }
+
+class BookingRealtimeRepository {
+  BookingRealtimeRepository({SupabaseClient? client})
+    : _clientOverride = client;
+
+  final SupabaseClient? _clientOverride;
+
+  SupabaseClient get _client =>
+      _clientOverride ?? SupabaseService.instance.client;
+
+  Stream<List<Booking>> watchForParent(String parentId) {
+    return _client
+        .from(BookingRepository.bookingsTable)
+        .stream(primaryKey: ['id'])
+        .eq('parent_id', parentId)
+        .order('scheduled_at')
+        .map((rows) => rows.map(Booking.fromMap).toList());
+  }
+}
