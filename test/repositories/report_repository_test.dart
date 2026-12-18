@@ -29,11 +29,12 @@ void main() {
     });
 
     test('menyampaikan kegagalan konfigurasi saat menyimpan laporan', () async {
-      const report = Report(
+      final report = Report(
         bookingId: 'booking-1',
         parentId: 'parent-1',
         teacherId: 'teacher-1',
-        summary: 'Belajar pecahan',
+        material: 'Belajar pecahan',
+        understandingLevel: 3,
       );
 
       await expectLater(

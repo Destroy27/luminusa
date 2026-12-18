@@ -3,23 +3,41 @@
 /// Model ini tidak bergantung pada Supabase. Pemetaan kolom database dilakukan
 /// melalui [fromMap] dan [toInsertMap].
 class Report {
-  const Report({
+  Report({
     this.id,
     required this.bookingId,
     required this.parentId,
     required this.teacherId,
-    required this.summary,
-    this.progress,
+    required this.material,
+    required this.understandingLevel,
+    this.notes,
     this.createdAt,
     this.updatedAt,
-  });
+  }) {
+    if (bookingId.trim().isEmpty) {
+      throw ArgumentError.value(bookingId, 'bookingId', 'Tidak boleh kosong.');
+    }
+    if (parentId.trim().isEmpty) {
+      throw ArgumentError.value(parentId, 'parentId', 'Tidak boleh kosong.');
+    }
+    if (teacherId.trim().isEmpty) {
+      throw ArgumentError.value(teacherId, 'teacherId', 'Tidak boleh kosong.');
+    }
+    if (material.trim().isEmpty) {
+      throw ArgumentError.value(material, 'material', 'Tidak boleh kosong.');
+    }
+    if (understandingLevel < 1 || understandingLevel > 5) {
+      throw RangeError.range(understandingLevel, 1, 5, 'understandingLevel');
+    }
+  }
 
   final String? id;
   final String bookingId;
   final String parentId;
   final String teacherId;
-  final String summary;
-  final String? progress;
+  final String material;
+  final int understandingLevel;
+  final String? notes;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -29,8 +47,9 @@ class Report {
       bookingId: _requiredString(map, 'booking_id'),
       parentId: _requiredString(map, 'parent_id'),
       teacherId: _requiredString(map, 'teacher_id'),
-      summary: _requiredString(map, 'summary'),
-      progress: _optionalString(map['progress']),
+      material: _requiredString(map, 'material'),
+      understandingLevel: _requiredInt(map, 'understanding_level'),
+      notes: _optionalString(map['notes']),
       createdAt: _optionalDateTime(map['created_at'], 'created_at'),
       updatedAt: _optionalDateTime(map['updated_at'], 'updated_at'),
     );
@@ -38,15 +57,15 @@ class Report {
 
   /// Kolom yang boleh dikirim ketika membuat laporan baru.
   ///
-  /// ID dan timestamp dikelola database; nilai `null` untuk `progress` tetap
-  /// sah sesuai skema tabel.
+  /// ID dan timestamp dikelola database; `notes` boleh bernilai `null`.
   Map<String, dynamic> toInsertMap() {
     return <String, dynamic>{
       'booking_id': bookingId,
       'parent_id': parentId,
       'teacher_id': teacherId,
-      'summary': summary,
-      'progress': progress,
+      'material': material,
+      'understanding_level': understandingLevel,
+      'notes': notes,
     };
   }
 
@@ -60,6 +79,13 @@ class Report {
     if (value == null) return null;
     if (value is String) return value;
     throw const FormatException('Kolom teks laporan tidak valid.');
+  }
+
+  static int _requiredInt(Map<String, dynamic> map, String key) {
+    final value = map[key];
+    if (value is int) return value;
+    if (value is num && value == value.toInt()) return value.toInt();
+    throw FormatException('Kolom laporan "$key" bukan bilangan bulat.');
   }
 
   static DateTime? _optionalDateTime(Object? value, String key) {

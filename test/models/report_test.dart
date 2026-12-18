@@ -9,8 +9,9 @@ void main() {
         'booking_id': 'booking-1',
         'parent_id': 'parent-1',
         'teacher_id': 'teacher-1',
-        'summary': 'Belajar pecahan sederhana',
-        'progress': 'Mulai memahami penjumlahan pecahan',
+        'material': 'Belajar pecahan sederhana',
+        'understanding_level': 4,
+        'notes': 'Mulai memahami penjumlahan pecahan',
         'created_at': '2026-12-18T08:00:00.000Z',
         'updated_at': '2026-12-18T08:00:00.000Z',
       });
@@ -19,26 +20,29 @@ void main() {
       expect(report.bookingId, 'booking-1');
       expect(report.parentId, 'parent-1');
       expect(report.teacherId, 'teacher-1');
-      expect(report.summary, 'Belajar pecahan sederhana');
-      expect(report.progress, 'Mulai memahami penjumlahan pecahan');
+      expect(report.material, 'Belajar pecahan sederhana');
+      expect(report.understandingLevel, 4);
+      expect(report.notes, 'Mulai memahami penjumlahan pecahan');
       expect(report.createdAt, DateTime.utc(2026, 12, 18, 8));
       expect(report.updatedAt, DateTime.utc(2026, 12, 18, 8));
     });
 
     test('menghasilkan payload insert tanpa ID dan timestamp database', () {
-      const report = Report(
+      final report = Report(
         bookingId: 'booking-1',
         parentId: 'parent-1',
         teacherId: 'teacher-1',
-        summary: 'Belajar pecahan sederhana',
+        material: 'Belajar pecahan sederhana',
+        understandingLevel: 3,
       );
 
       expect(report.toInsertMap(), <String, dynamic>{
         'booking_id': 'booking-1',
         'parent_id': 'parent-1',
         'teacher_id': 'teacher-1',
-        'summary': 'Belajar pecahan sederhana',
-        'progress': null,
+        'material': 'Belajar pecahan sederhana',
+        'understanding_level': 3,
+        'notes': null,
       });
     });
 
@@ -48,9 +52,23 @@ void main() {
           'booking_id': 'booking-1',
           'parent_id': 'parent-1',
           'teacher_id': 'teacher-1',
-          'summary': '',
+          'material': '',
+          'understanding_level': 3,
         }),
         throwsFormatException,
+      );
+    });
+
+    test('menolak tingkat pemahaman di luar rentang database', () {
+      expect(
+        () => Report(
+          bookingId: 'booking-1',
+          parentId: 'parent-1',
+          teacherId: 'teacher-1',
+          material: 'Belajar pecahan',
+          understandingLevel: 6,
+        ),
+        throwsRangeError,
       );
     });
   });
