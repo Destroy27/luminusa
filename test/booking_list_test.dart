@@ -4,6 +4,7 @@ import 'package:luminusa/models/booking.dart';
 import 'package:luminusa/providers/booking_provider.dart';
 import 'package:luminusa/repositories/booking_repository.dart';
 import 'package:luminusa/screens/booking/parent_booking_list_screen.dart';
+import 'package:luminusa/screens/booking/teacher_booking_list_screen.dart';
 
 void main() {
   testWidgets('menampilkan status dan membatalkan pesanan menunggu', (
@@ -55,6 +56,106 @@ void main() {
     expect(
       provider.parentBookingsError,
       'Hanya pesanan berstatus Menunggu yang dapat dibatalkan.',
+    );
+  });
+
+  testWidgets('pengajar dapat menerima, menolak, dan menyelesaikan pesanan', (
+    tester,
+  ) async {
+    final repository = _MemoryBookingRepository([
+      _booking(id: 'accept', status: BookingStatus.menunggu),
+      _booking(id: 'reject', status: BookingStatus.menunggu),
+      _booking(id: 'complete', status: BookingStatus.diterima),
+    ]);
+
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherBookingListScreen(
+          teacherId: 'teacher',
+          repository: repository,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pesanan masuk'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Terima'), findsNWidgets(2));
+    expect(find.widgetWithText(OutlinedButton, 'Tolak'), findsNWidgets(2));
+    expect(find.widgetWithText(FilledButton, 'Tandai selesai'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Terima').first);
+    await tester.pumpAndSettle();
+    expect(repository.bookings[0].status, BookingStatus.diterima);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Tolak').first);
+    await tester.pumpAndSettle();
+    expect(repository.bookings[1].status, BookingStatus.ditolak);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Tandai selesai').first);
+    await tester.pumpAndSettle();
+    expect(repository.bookings[0].status, BookingStatus.selesai);
+    expect(repository.bookings[2].status, BookingStatus.diterima);
+  });
+
+  testWidgets('status yang diubah pengajar terlihat di riwayat orang tua', (
+    tester,
+  ) async {
+    final repository = _MemoryBookingRepository([
+      _booking(id: 'shared', status: BookingStatus.menunggu),
+    ]);
+
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherBookingListScreen(
+          teacherId: 'teacher',
+          repository: repository,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Terima'));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ParentBookingListScreen(
+          parentId: 'parent',
+          repository: repository,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Diterima'), findsOneWidget);
+    expect(find.text('Batalkan'), findsNothing);
+  });
+
+  test('provider blocks teacher status changes from invalid states', () async {
+    final repository = _MemoryBookingRepository([
+      _booking(id: 'accepted', status: BookingStatus.diterima),
+      _booking(id: 'waiting', status: BookingStatus.menunggu),
+    ]);
+    final provider = BookingProvider(repository: repository);
+    addTearDown(provider.dispose);
+
+    await provider.loadTeacherBookings('teacher');
+
+    expect(await provider.rejectTeacherBooking('accepted'), isFalse);
+    expect(repository.lastUpdated, isNull);
+    expect(
+      provider.teacherBookingsError,
+      'Hanya pesanan berstatus Menunggu yang dapat diterima atau ditolak.',
+    );
+    expect(await provider.completeTeacherBooking('waiting'), isFalse);
+    expect(repository.lastUpdated, isNull);
+    expect(
+      provider.teacherBookingsError,
+      'Hanya pesanan berstatus Diterima yang dapat ditandai selesai.',
     );
   });
 }

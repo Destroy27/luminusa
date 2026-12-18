@@ -28,6 +28,10 @@ class BookingProvider extends ChangeNotifier {
   bool isLoadingParentBookings = false;
   bool isUpdatingBooking = false;
   String? parentBookingsError;
+  List<Booking> teacherBookings = const [];
+  bool isLoadingTeacherBookings = false;
+  bool isUpdatingTeacherBooking = false;
+  String? teacherBookingsError;
 
   Future<void> loadParentBookings(String parentId) async {
     if (isLoadingParentBookings) return;
@@ -92,6 +96,91 @@ class BookingProvider extends ChangeNotifier {
       return false;
     } finally {
       isUpdatingBooking = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadTeacherBookings(String teacherId) async {
+    if (isLoadingTeacherBookings) return;
+
+    isLoadingTeacherBookings = true;
+    teacherBookingsError = null;
+    notifyListeners();
+
+    try {
+      teacherBookings = await repository.fetchForTeacher(teacherId);
+    } on AppFailure catch (failure) {
+      teacherBookingsError = failure.message;
+    } catch (error) {
+      debugPrint('BookingProvider: gagal memuat pesanan pengajar ($error)');
+      teacherBookingsError =
+          'Daftar pesanan gagal dimuat. Periksa koneksi lalu coba lagi.';
+    } finally {
+      isLoadingTeacherBookings = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> acceptTeacherBooking(String bookingId) =>
+      _updateTeacherBookingStatus(bookingId, BookingStatus.diterima);
+
+  Future<bool> rejectTeacherBooking(String bookingId) =>
+      _updateTeacherBookingStatus(bookingId, BookingStatus.ditolak);
+
+  Future<bool> completeTeacherBooking(String bookingId) =>
+      _updateTeacherBookingStatus(bookingId, BookingStatus.selesai);
+
+  Future<bool> _updateTeacherBookingStatus(
+    String bookingId,
+    BookingStatus status,
+  ) async {
+    if (isUpdatingTeacherBooking) return false;
+
+    final bookingIndex = teacherBookings.indexWhere(
+      (booking) => booking.id == bookingId,
+    );
+    if (bookingIndex == -1) {
+      teacherBookingsError = 'Pesanan tidak ditemukan.';
+      notifyListeners();
+      return false;
+    }
+
+    final currentStatus = teacherBookings[bookingIndex].status;
+    final canUpdate =
+        ((status == BookingStatus.diterima ||
+                status == BookingStatus.ditolak) &&
+            currentStatus == BookingStatus.menunggu) ||
+        (status == BookingStatus.selesai &&
+            currentStatus == BookingStatus.diterima);
+    if (!canUpdate) {
+      teacherBookingsError = status == BookingStatus.selesai
+          ? 'Hanya pesanan berstatus Diterima yang dapat ditandai selesai.'
+          : 'Hanya pesanan berstatus Menunggu yang dapat diterima atau ditolak.';
+      notifyListeners();
+      return false;
+    }
+
+    isUpdatingTeacherBooking = true;
+    teacherBookingsError = null;
+    notifyListeners();
+
+    try {
+      final updated = await repository.updateStatus(bookingId, status);
+      teacherBookings = List<Booking>.unmodifiable(
+        teacherBookings.map(
+          (booking) => booking.id == bookingId ? updated : booking,
+        ),
+      );
+      return true;
+    } on AppFailure catch (failure) {
+      teacherBookingsError = failure.message;
+      return false;
+    } catch (error) {
+      debugPrint('BookingProvider: gagal mengubah status pesanan ($error)');
+      teacherBookingsError = 'Pesanan gagal diperbarui. Coba lagi.';
+      return false;
+    } finally {
+      isUpdatingTeacherBooking = false;
       notifyListeners();
     }
   }
