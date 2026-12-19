@@ -48,7 +48,11 @@ class AppRouter {
       case AppRoutes.home:
         return MaterialPageRoute<void>(builder: (_) => const HomeScreen());
       case AppRoutes.profile:
-        return MaterialPageRoute<void>(builder: (_) => const ProfileScreen());
+        final showAppBar =
+            settings.arguments is! bool || settings.arguments as bool;
+        return MaterialPageRoute<void>(
+          builder: (_) => ProfileScreen(showAppBar: showAppBar),
+        );
       case AppRoutes.teacherProfileForm:
         return MaterialPageRoute<void>(
           builder: (_) => const TeacherProfileFormScreen(),

@@ -31,33 +31,25 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
+      backgroundColor: AppColors.infoSurface,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: AppColors.navy,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-              ),
-              child: const Icon(
-                Icons.auto_stories_outlined,
-                color: Colors.white,
-                size: 36,
-              ),
+            Image.asset(
+              'assets/logo/logo_splash.png',
+              width: 220,
+              fit: BoxFit.contain,
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text('Luminusa', style: theme.textTheme.headlineSmall),
             const SizedBox(height: AppSpacing.lg),
             const SizedBox(
               width: 24,
               height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+              ),
             ),
           ],
         ),

@@ -80,23 +80,10 @@ class _BrandHeader extends StatelessWidget {
 
     return Column(
       children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: AppColors.navy,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          ),
-          child: const Icon(
-            Icons.auto_stories_outlined,
-            color: Colors.white,
-            size: 32,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(
-          'Luminusa',
-          style: theme.textTheme.headlineSmall?.copyWith(letterSpacing: 0.2),
+        Image.asset(
+          'assets/logo/logo_full.png',
+          height: 180,
+          fit: BoxFit.contain,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(

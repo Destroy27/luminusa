@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -14,7 +14,9 @@ import '../../widgets/state_views.dart';
 ///
 /// Pengajar bisa melengkapi profil (T07) dan upload KTM (T08).
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.showAppBar = true});
+
+  final bool showAppBar;
 
   Future<void> _pickAndUpload(BuildContext context, ImageSource source) async {
     final provider = context.read<AuthProvider>();
@@ -29,7 +31,9 @@ class ProfileScreen extends StatelessWidget {
     if (!context.mounted || !ok) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Foto KTM berhasil diunggah.')));
+      ..showSnackBar(
+        const SnackBar(content: Text('Foto KTM berhasil diunggah.')),
+      );
   }
 
   void _showUploadSheet(BuildContext context) {
@@ -73,7 +77,7 @@ class ProfileScreen extends StatelessWidget {
 
     if (profile == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Profil saya')),
+        appBar: showAppBar ? AppBar(title: const Text('Profil saya')) : null,
         body: const EmptyStateView(
           title: 'Belum ada data profil',
           message: 'Masuk kembali untuk memuat data akun Anda.',
@@ -85,7 +89,7 @@ class ProfileScreen extends StatelessWidget {
     final isPengajar = profile.role == UserRole.pengajar;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil saya')),
+      appBar: showAppBar ? AppBar(title: const Text('Profil saya')) : null,
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
@@ -132,8 +136,8 @@ class ProfileScreen extends StatelessWidget {
                     profile.isVerified
                         ? 'Status verifikasi: disetujui admin.'
                         : (profile.ktmUrl == null
-                            ? 'Status verifikasi: belum unggah KTM.'
-                            : 'Status verifikasi: menunggu peninjauan admin.'),
+                              ? 'Status verifikasi: belum unggah KTM.'
+                              : 'Status verifikasi: menunggu peninjauan admin.'),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
                   ),
@@ -150,24 +154,29 @@ class ProfileScreen extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Profil pengajar', style: theme.textTheme.titleMedium),
+                        child: Text(
+                          'Profil pengajar',
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                       TextButton.icon(
                         onPressed: provider.isBusy
                             ? null
                             : () {
-                                Navigator.of(context).pushNamed(AppRoutes.teacherProfileForm);
+                                Navigator.of(context)
+                                    .pushNamed(AppRoutes.teacherProfileForm);
                               },
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: Text(profile.hasTeacherProfile ? 'Edit' : 'Lengkapi'),
+                        label: Text(
+                          profile.hasTeacherProfile ? 'Edit' : 'Lengkapi',
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (!profile.hasTeacherProfile)
                     const InlineMessage(
-                      message:
-                          'Lengkapi bio, mata pelajaran, tarif, dan lokasi agar orang tua bisa menemukan Anda.',
+                      message: 'Lengkapi bio, mata pelajaran, tarif, dan lokasi agar orang tua bisa menemukan Anda.',
                     )
                   else ...[
                     _DetailRow(label: 'Bio', value: profile.bio ?? '-'),
@@ -176,7 +185,10 @@ class ProfileScreen extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sm),
                     _DetailRow(label: 'Tarif', value: profile.hourlyRateLabel),
                     const SizedBox(height: AppSpacing.sm),
-                    _DetailRow(label: 'Lokasi', value: profile.locationName ?? '-'),
+                    _DetailRow(
+                      label: 'Lokasi',
+                      value: profile.locationName ?? '-',
+                    ),
                   ],
                 ],
               ),
@@ -207,7 +219,9 @@ class ProfileScreen extends StatelessWidget {
                             height: 120,
                             alignment: Alignment.center,
                             color: AppColors.infoSurface,
-                            child: const Text('Foto KTM tersimpan (pratinjau tidak tersedia).'),
+                            child: const Text(
+                              'Foto KTM tersimpan (pratinjau tidak tersedia).',
+                            ),
                           );
                         },
                         loadingBuilder: (context, child, progress) {
@@ -227,13 +241,17 @@ class ProfileScreen extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: AppColors.infoSurface,
-                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusMd,
+                        ),
                       ),
                       child: const Text('Belum ada foto KTM.'),
                     ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton.icon(
-                    onPressed: provider.isBusy ? null : () => _showUploadSheet(context),
+                    onPressed: provider.isBusy
+                        ? null
+                        : () => _showUploadSheet(context),
                     icon: provider.isBusy
                         ? const SizedBox(
                             width: 18,
@@ -241,7 +259,11 @@ class ProfileScreen extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.upload_outlined),
-                    label: Text(profile.ktmUrl == null ? 'Unggah foto KTM' : 'Ganti foto KTM'),
+                    label: Text(
+                      profile.ktmUrl == null
+                          ? 'Unggah foto KTM'
+                          : 'Ganti foto KTM',
+                    ),
                   ),
                 ],
               ),
@@ -300,9 +322,7 @@ class _DetailRow extends StatelessWidget {
           width: 110,
           child: Text(label, style: theme.textTheme.bodySmall),
         ),
-        Expanded(
-          child: Text(value, style: theme.textTheme.bodyMedium),
-        ),
+        Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
       ],
     );
   }
