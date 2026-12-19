@@ -40,6 +40,7 @@ flutter:
   # File ini diabaikan git, jadi kunci tidak ikut ter-commit.
   assets:
     - .env
+    - assets/logo/
 
   # Font Plus Jakarta Sans (lisensi OFL, lihat assets/fonts/OFL.txt).
   # Disertakan langsung agar tampil di HP tanpa internet dan di flutter test.

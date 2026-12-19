@@ -55,7 +55,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Luminusa'),
+        title: Semantics(
+          label: 'Luminusa',
+          image: true,
+          child: Image.asset(
+            'assets/logo/logo_header.png',
+            height: 30,
+            fit: BoxFit.contain,
+          ),
+        ),
         actions: [_buildAccountMenu()],
       ),
       body: ListView(
@@ -109,12 +117,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildParentShell(UserProfile profile) {
     return Scaffold(
-      appBar: _selectedIndex == 4
-          ? null
-          : AppBar(
-              title: const Text('Luminusa'),
-              actions: [_buildAccountMenu()],
-            ),
+      appBar: AppBar(
+        title: Semantics(
+          label: 'Luminusa',
+          image: true,
+          child: Image.asset(
+            'assets/logo/logo_header.png',
+            height: 30,
+            fit: BoxFit.contain,
+          ),
+        ),
+        actions: [_buildAccountMenu()],
+      ),
       body: Column(
         children: [
           if (_selectedIndex < 4 &&
@@ -212,6 +226,8 @@ class _HomeScreenState extends State<HomeScreen> {
               destination.route == AppRoutes.parentReports ||
               destination.route == AppRoutes.practice
           ? parentId
+          : destination.route == AppRoutes.profile
+          ? false
           : null,
     );
   }

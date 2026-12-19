@@ -55,6 +55,8 @@ class AppRouter {
           builder: (context) => ProfileScreen(
             asAdminTab:
                 context.read<AuthProvider>().profile?.role == UserRole.admin,
+            showAppBar:
+                settings.arguments is! bool || settings.arguments as bool,
           ),
         );
       case AppRoutes.teacherProfileForm:
