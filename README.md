@@ -43,7 +43,7 @@ Orang tua yang bekerja sering kesulitan mendampingi anak mengerjakan PR, sementa
 | Peran | Kegunaan di Aplikasi |
 | --- | --- |
 | **Orang Tua** | Mencari pengajar, memesan sesi, membaca laporan perkembangan, mengerjakan latihan bersama anak, memberi ulasan |
-| **Mahasiswa Pengajar** | Membuat profil & mengajukan verifikasi (KTM), menerima/menolak pesanan sesi, mengisi laporan perkembangan |
+| **Mahasiswa Pengajar** | Membuat profil & mengajukan verifikasi (KTM), menerima/menolak pesanan sesi, mengisi laporan perkembangan, menyusun latihan dan memantau skor |
 | **Admin** | Memverifikasi pengajar (meninjau foto KTM dan referensi) |
 
 ## Fitur Utama
@@ -52,7 +52,7 @@ Orang tua yang bekerja sering kesulitan mendampingi anak mengerjakan PR, sementa
 - **Pencarian pengajar** — berdasarkan lokasi (GPS), mata pelajaran, dan jadwal.
 - **Pemesanan sesi** — pilih jadwal dan pengajar dengan tarif terjangkau, lengkap dengan status sesi.
 - **Laporan perkembangan belajar** — diisi pengajar setelah tiap sesi dan dibaca orang tua.
-- **Bank soal & latihan singkat** — latihan untuk anak SD per mata pelajaran.
+- **Bank soal & latihan singkat** — latihan umum untuk anak SD serta latihan yang dibuat pengajar, dikirim ke orang tua setelah sesi selesai, dan hasilnya dapat dipantau pengajar.
 - **Ulasan orang tua** — penilaian dan komentar untuk pengajar setelah sesi selesai.
 
 Penanganan **loading**, **data kosong**, dan **gagal koneksi** serta validasi form diterapkan di seluruh halaman.
@@ -183,6 +183,8 @@ Skema tabel dan kebijakan akses (RLS) ada di `docs/ARCHITECTURE.md`. Skrip SQL t
 - `007_reports_legacy_summary.sql`: penyesuaian kolom `summary` lama agar kompatibel dengan laporan baru.
 - `008_questions_schema_compatibility.sql`: migrasi kolom soal lama ke skema yang digunakan aplikasi, sambil mempertahankan data.
 - `009_questions_seed.sql`: soal awal kelas 4 untuk enam mapel.
+- `010_admin_users_management.sql`: fungsi daftar pengguna admin, agregat booking/ulasan, dan perubahan status akun.
+- `011_teacher_practice_assignments.sql`: soal milik pengajar, pengiriman latihan ke orang tua setelah sesi selesai, penyimpanan percobaan, dan penilaian di server.
 
 Jalankan skrip secara berurutan di Supabase Dashboard > SQL Editor.
 

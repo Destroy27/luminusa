@@ -69,7 +69,6 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: entry.icon,
               title: entry.title,
               subtitle: entry.subtitle,
-              badge: entry.taskId == null ? null : 'Segera',
               onTap: () {
                 if (entry.route != null) {
                   Navigator.of(context).pushNamed(
@@ -77,7 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     arguments:
                         entry.route == AppRoutes.parentBookings ||
                             entry.route == AppRoutes.teacherBookings ||
-                            entry.route == AppRoutes.teacherReportForm
+                            entry.route == AppRoutes.teacherReportForm ||
+                            entry.route == AppRoutes.teacherReviews ||
+                            entry.route == AppRoutes.teacherPractice
                         ? profile.id
                         : null,
                   );
@@ -86,11 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        '${entry.title} dikerjakan pada tahap ${entry.taskId}.',
-                      ),
-                    ),
+                    SnackBar(content: Text('${entry.title} belum tersedia.')),
                   );
               },
             ),
@@ -236,7 +233,8 @@ class _HomeScreenState extends State<HomeScreen> {
       destination.route,
       arguments:
           destination.route == AppRoutes.parentBookings ||
-              destination.route == AppRoutes.parentReports
+              destination.route == AppRoutes.parentReports ||
+              destination.route == AppRoutes.practice
           ? parentId
           : null,
     );
@@ -296,8 +294,14 @@ class _HomeScreenState extends State<HomeScreen> {
           _MenuEntry(
             icon: Icons.star_outline,
             title: 'Ulasan orang tua',
-            subtitle: 'Lihat penilaian setelah sesi selesai',
-            taskId: 'T15',
+            subtitle: 'Baca penilaian dan komentar dari orang tua',
+            route: AppRoutes.teacherReviews,
+          ),
+          _MenuEntry(
+            icon: Icons.quiz_outlined,
+            title: 'Kelola latihan',
+            subtitle: 'Buat soal, kirim latihan, dan pantau hasilnya',
+            route: AppRoutes.teacherPractice,
           ),
           _MenuEntry(
             icon: Icons.person_outline,
@@ -317,8 +321,8 @@ class _HomeScreenState extends State<HomeScreen> {
           _MenuEntry(
             icon: Icons.groups_outlined,
             title: 'Daftar pengguna',
-            subtitle: 'Lihat seluruh akun terdaftar',
-            taskId: 'T09',
+            subtitle: 'Lihat performa dan status akun semua pengguna',
+            route: AppRoutes.adminUsers,
           ),
         ];
     }
@@ -547,7 +551,6 @@ class _MenuEntry {
     required this.title,
     required this.subtitle,
     this.route,
-    this.taskId,
   });
 
   final IconData icon;
@@ -556,9 +559,6 @@ class _MenuEntry {
 
   /// Rute yang sudah tersedia. `null` berarti fitur belum dibuat.
   final String? route;
-
-  /// ID task pemilik fitur, dipakai di pesan "Segera hadir".
-  final String? taskId;
 }
 
 class _GreetingCard extends StatelessWidget {

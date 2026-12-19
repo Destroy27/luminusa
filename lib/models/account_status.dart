@@ -1,6 +1,6 @@
 /// Status akun pengguna, disimpan di kolom `account_status` tabel `profiles`.
 ///
-/// Nilai database mengikuti `supabase/006_admin_users_management.sql`
+/// Nilai database mengikuti `supabase/010_admin_users_management.sql`
 /// (`aktif`, `suspend`, `blacklist`).
 enum AccountStatus {
   active('aktif', 'Aktif'),

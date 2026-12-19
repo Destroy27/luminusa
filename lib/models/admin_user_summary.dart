@@ -5,7 +5,7 @@ import 'user_role.dart';
 /// Satu pengguna di layar Pengguna admin, lengkap dengan ringkasan performa.
 ///
 /// Bentuk datanya mengikuti satu baris hasil fungsi `admin_list_users` di
-/// `supabase/006_admin_users_management.sql`.
+/// `supabase/010_admin_users_management.sql`.
 class AdminUserSummary {
   const AdminUserSummary({
     required this.id,

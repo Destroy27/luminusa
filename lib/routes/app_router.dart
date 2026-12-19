@@ -1,5 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/admin_user_provider.dart';
+import '../repositories/admin_user_repository.dart';
+import '../screens/admin/admin_users_screen.dart';
 import '../screens/admin/admin_verification_screen.dart';
 import '../screens/auth/auth_gate.dart';
 import '../screens/auth/login_screen.dart';
@@ -10,9 +14,12 @@ import '../screens/home/home_screen.dart';
 import '../screens/practice/practice_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/teacher_profile_form_screen.dart';
+import '../screens/practice/parent_practice_assignments_screen.dart';
 import '../screens/report/report_form_screen.dart';
 import '../screens/report/parent_report_list_screen.dart';
+import '../screens/reviews/teacher_reviews_screen.dart';
 import '../screens/search/teacher_search_screen.dart';
+import '../screens/practice/teacher_practice_screen.dart';
 import 'app_routes.dart';
 
 /// Peta rute aplikasi.
@@ -49,6 +56,14 @@ class AppRouter {
       case AppRoutes.adminVerification:
         return MaterialPageRoute<void>(
           builder: (_) => const AdminVerificationScreen(),
+        );
+      case AppRoutes.adminUsers:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ChangeNotifierProvider<AdminUserProvider>(
+            create: (_) => AdminUserProvider(repository: AdminUserRepository()),
+            child: const AdminUsersScreen(),
+          ),
         );
       case AppRoutes.teacherSearch:
         return MaterialPageRoute<void>(
@@ -103,14 +118,81 @@ class AppRouter {
           settings: settings,
           builder: (_) => ParentReportListScreen(parentId: parentId),
         );
-      case AppRoutes.practice:
+      case AppRoutes.teacherReviews:
+        final teacherId = settings.arguments;
+        if (teacherId is! String || teacherId.trim().isEmpty) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _MissingTeacherReviewsIdScreen(),
+          );
+        }
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const PracticeScreen(),
+          builder: (_) => TeacherReviewsScreen(teacherId: teacherId),
+        );
+      case AppRoutes.teacherPractice:
+        final teacherId = settings.arguments;
+        if (teacherId is! String || teacherId.trim().isEmpty) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _MissingPracticeUserScreen(
+              title: 'Kelola latihan',
+              message: 'Data akun pengajar tidak tersedia. Kembali ke beranda, lalu coba lagi.',
+            ),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => TeacherPracticeScreen(teacherId: teacherId),
+        );
+      case AppRoutes.parentPracticeAssignments:
+        final parentId = settings.arguments;
+        if (parentId is! String || parentId.trim().isEmpty) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _MissingPracticeUserScreen(
+              title: 'Latihan dari pengajar',
+              message: 'Data akun orang tua tidak tersedia. Kembali ke beranda, lalu coba lagi.',
+            ),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ParentPracticeAssignmentsScreen(parentId: parentId),
+        );
+      case AppRoutes.practice:
+        final parentId = settings.arguments;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) =>
+              PracticeScreen(parentId: parentId is String ? parentId : null),
         );
       default:
         return null;
     }
+  }
+}
+
+class _MissingPracticeUserScreen extends StatelessWidget {
+  const _MissingPracticeUserScreen({
+    required this.title,
+    required this.message,
+  });
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(message, textAlign: TextAlign.center),
+        ),
+      ),
+    );
   }
 }
 
@@ -228,6 +310,26 @@ class _MissingTeacherIdScreen extends StatelessWidget {
                 child: const Text('Kembali'),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MissingTeacherReviewsIdScreen extends StatelessWidget {
+  const _MissingTeacherReviewsIdScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ulasan orang tua')),
+      body: const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Data akun pengajar tidak tersedia. Kembali ke beranda, lalu coba lagi.',
+            textAlign: TextAlign.center,
           ),
         ),
       ),

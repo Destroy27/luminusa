@@ -4,14 +4,16 @@ import 'package:flutter/material.dart';
 
 import '../../models/question.dart';
 import '../../providers/practice_provider.dart';
+import '../../routes/app_routes.dart';
 import '../../repositories/question_repository.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_button.dart';
 
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({super.key, this.questionRepository});
+  const PracticeScreen({super.key, this.parentId, this.questionRepository});
 
+  final String? parentId;
   final QuestionRepository? questionRepository;
 
   @override
@@ -103,6 +105,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
+        if (widget.parentId != null) ...[
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).pushNamed(
+              AppRoutes.parentPracticeAssignments,
+              arguments: widget.parentId,
+            ),
+            icon: const Icon(Icons.assignment_outlined),
+            label: const Text('Latihan dari pengajar'),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         Text(
           'Pilih mata pelajaran',
           style: Theme.of(context).textTheme.titleLarge,
