@@ -150,6 +150,21 @@ create table if not exists public.reports (
     on delete cascade
 );
 
+-- Compatible with databases that still have the legacy required summary column.
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'reports'
+      and column_name = 'summary'
+      and is_nullable = 'NO'
+  ) then
+    alter table public.reports alter column summary drop not null;
+  end if;
+end $$;
+
 create index if not exists reports_parent_created_idx
   on public.reports (parent_id, created_at desc);
 
@@ -209,6 +224,18 @@ begin
     return new;
   end if;
 
+  if (new.id, new.parent_id, new.teacher_id, new.subject, new.scheduled_at,
+      new.end_at, new.notes, new.created_at, new.updated_at)
+     is distinct from
+     (old.id, old.parent_id, old.teacher_id, old.subject, old.scheduled_at,
+      old.end_at, old.notes, old.created_at, old.updated_at) then
+    raise exception 'Kolom pesanan selain status tidak dapat diubah.';
+  end if;
+
+  if new.status = old.status then
+    return new;
+  end if;
+
   if old.parent_id = auth.uid()
       and public.current_user_role() = 'orang_tua'
       and old.status in ('menunggu', 'diterima')
@@ -231,7 +258,7 @@ $$;
 
 drop trigger if exists bookings_guard_status on public.bookings;
 create trigger bookings_guard_status
-  before update of status on public.bookings
+  before update on public.bookings
   for each row execute function public.guard_booking_status();
 
 drop trigger if exists bookings_set_updated_at on public.bookings;
@@ -390,7 +417,7 @@ create policy questions_delete_admin on public.questions
 
 revoke all on public.bookings, public.teacher_availabilities, public.reports,
   public.reviews, public.questions from anon, authenticated;
-grant select, insert, update (status) on public.bookings to authenticated;
+grant select, insert, update on public.bookings to authenticated;
 grant select, insert, delete on public.teacher_availabilities to authenticated;
 grant update (day_of_week, start_time, end_time, is_available)
   on public.teacher_availabilities to authenticated;

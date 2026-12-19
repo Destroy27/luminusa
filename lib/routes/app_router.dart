@@ -7,9 +7,11 @@ import '../screens/auth/register_screen.dart';
 import '../screens/booking/parent_booking_list_screen.dart';
 import '../screens/booking/teacher_booking_list_screen.dart';
 import '../screens/home/home_screen.dart';
+import '../screens/practice/practice_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/teacher_profile_form_screen.dart';
 import '../screens/report/report_form_screen.dart';
+import '../screens/report/parent_report_list_screen.dart';
 import '../screens/search/teacher_search_screen.dart';
 import 'app_routes.dart';
 
@@ -90,22 +92,21 @@ class AppRouter {
           builder: (_) => ReportFormScreen(teacherId: teacherId),
         );
       case AppRoutes.parentReports:
+        final parentId = settings.arguments;
+        if (parentId is! String || parentId.trim().isEmpty) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _MissingReportParentIdScreen(),
+          );
+        }
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const _ParentFeaturePlaceholder(
-            title: 'Laporan belajar',
-            taskId: 'T23',
-            icon: Icons.insights_outlined,
-          ),
+          builder: (_) => ParentReportListScreen(parentId: parentId),
         );
       case AppRoutes.practice:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const _ParentFeaturePlaceholder(
-            title: 'Bank soal & latihan',
-            taskId: 'T25',
-            icon: Icons.quiz_outlined,
-          ),
+          builder: (_) => const PracticeScreen(),
         );
       default:
         return null;
@@ -143,32 +144,28 @@ class _MissingReportTeacherIdScreen extends StatelessWidget {
   }
 }
 
-class _ParentFeaturePlaceholder extends StatelessWidget {
-  const _ParentFeaturePlaceholder({
-    required this.title,
-    required this.taskId,
-    required this.icon,
-  });
-
-  final String title;
-  final String taskId;
-  final IconData icon;
+class _MissingReportParentIdScreen extends StatelessWidget {
+  const _MissingReportParentIdScreen();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: const Text('Laporan belajar')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 48),
-              const SizedBox(height: 16),
-              Text(
-                'Fitur ini sedang disiapkan pada $taskId.',
+              const Text(
+                'Data akun orang tua tidak tersedia. Kembali ke beranda, '
+                'lalu coba lagi.',
                 textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: const Text('Kembali'),
               ),
             ],
           ),
