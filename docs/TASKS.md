@@ -31,7 +31,7 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 | ID | Deskripsi | PJ | Kriteria uji di HP | Dependensi | Status |
 | --- | --- | --- | --- | --- | --- |
 | T01 | Buat project Flutter, susun folder `lib/` sesuai arsitektur, pasang dependensi, siapkan `.gitignore` dan `.env.example`, push ke GitHub | Anggota 1 | `flutter run` menampilkan halaman awal tanpa error; `.env` tidak ikut ter-commit | — | Belum |
-| T02 | Buat proyek Supabase, tabel inti (profil, pengajar, pesanan, laporan, ulasan, soal), RLS dasar per peran, simpan SQL di `supabase/` | Anggota 2 | Tabel muncul di dashboard Supabase; data uji bisa dimasukkan dan dibatasi sesuai peran | T01 (opsional) | Belum |
+| T02 | Buat proyek Supabase, tabel inti (profil, pengajar, pesanan, laporan, ulasan, soal), RLS dasar per peran, simpan SQL di `supabase/` | Anggota 2 | Tabel muncul di dashboard Supabase; data uji bisa dimasukkan dan dibatasi sesuai peran | T01 (opsional) | Proses |
 | T03 | Tema aplikasi dan komponen UI bersama: tombol, kartu, indikator loading, tampilan data kosong, tampilan error | Anggota 3 | Komponen bisa dipanggil dari halaman uji dan tampil konsisten | T01 | Belum |
 | T04 | `SupabaseService` (baca konfigurasi dari `.env`), navigasi dasar, dan bottom navigation per peran | Anggota 4 | Aplikasi terhubung ke Supabase; menu berbeda tampil sesuai peran | T01, T02 | Selesai |
 
@@ -52,9 +52,9 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 | T10 | Model `Teacher` dan `TeacherRepository` (ambil daftar, cari berdasarkan mapel dan jadwal) | Anggota 2 | Data pengajar dari Supabase tampil di log atau halaman uji | T02, T04 | Proses |
 | T11 | `LocationService`: minta izin lokasi, ambil posisi, hitung jarak ke pengajar | Anggota 2 | Izin lokasi muncul; jarak ke pengajar uji dihitung benar | T01 | Proses |
 | T12 | Screen Cari Pengajar: daftar, filter mapel, penanganan loading/kosong/error | Anggota 2 | Filter mengubah hasil; kondisi kosong dan offline tampil jelas | T10, T03 | Proses |
-| T13 | Filter jadwal dan urutan berdasarkan jarak terdekat | Anggota 2 | Pengajar terdekat muncul paling atas | T11, T12 | Selesai |
+| T13 | Filter jadwal dan urutan berdasarkan jarak terdekat | Anggota 2 | Pengajar terdekat muncul paling atas | T11, T12 | Proses |
 | T14 | Screen Detail Pengajar (profil, tarif, rating, daftar ulasan) dan tombol menuju pemesanan | Anggota 2 | Data lengkap pengajar tampil; tombol pesan membuka form pemesanan | T12 | Proses |
-| T15 | `ReviewRepository` dan form ulasan (hanya setelah sesi selesai), hitung rata-rata rating | Anggota 2 | Ulasan tersimpan dan rating pengajar ikut berubah | T14, T19 | Belum |
+| T15 | `ReviewRepository` dan form ulasan (hanya setelah sesi selesai), hitung rata-rata rating | Anggota 2 | Ulasan tersimpan dan rating pengajar ikut berubah | T14, T19 | Proses |
 
 ### Tahap 2C — Slice C: Pemesanan Sesi (Anggota 3)
 

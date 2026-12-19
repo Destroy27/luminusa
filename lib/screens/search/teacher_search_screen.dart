@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/teacher.dart';
+import '../../models/user_profile.dart';
+import '../../models/user_role.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/teacher_search_provider.dart';
 import '../../repositories/teacher_repository.dart';
+import '../booking/booking_form_screen.dart';
 import '../teacher_detail/teacher_detail_screen.dart';
 import '../../services/location_service.dart';
 import '../../theme/app_colors.dart';
@@ -242,7 +246,10 @@ class _TeacherTile extends StatelessWidget {
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => TeacherDetailScreen(teacher: teacher),
+            builder: (_) => TeacherDetailScreen(
+              teacher: teacher,
+              onBook: () => _openBookingForm(context, teacher),
+            ),
           ),
         );
       },
@@ -276,6 +283,53 @@ class _TeacherTile extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _openBookingForm(BuildContext context, Teacher teacher) {
+    if (!context.mounted) return;
+    final profile = _tryReadAuthProvider(context)?.profile;
+    if (profile == null ||
+        profile.id.trim().isEmpty ||
+        profile.role != UserRole.orangTua) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Masuk sebagai orang tua untuk memesan sesi.'),
+          ),
+        );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BookingFormScreen(
+          teacher: UserProfile(
+            id: teacher.id,
+            email: '',
+            fullName: teacher.fullName,
+            role: UserRole.pengajar,
+            photoUrl: teacher.photoUrl,
+            isVerified: true,
+            bio: teacher.bio,
+            subjects: teacher.subjects,
+            hourlyRate: teacher.hourlyRate,
+            locationName: teacher.locationName,
+            latitude: teacher.latitude,
+            longitude: teacher.longitude,
+          ),
+          parentId: profile.id,
+        ),
+      ),
+    );
+  }
+
+  AuthProvider? _tryReadAuthProvider(BuildContext context) {
+    try {
+      return Provider.of<AuthProvider>(context, listen: false);
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 
   String _formatRate(int value) {

@@ -70,6 +70,27 @@ void main() {
     expect(find.text('Form pemesanan belum tersedia.'), findsOneWidget);
   });
 
+  testWidgets('detail screen invokes onBook callback when provided', (
+    tester,
+  ) async {
+    var booked = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TeacherDetailScreen(
+          teacher: teacher,
+          repository: _FakeTeacherDetailRepository(),
+          onBook: () => booked = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pesan sesi'));
+    await tester.pump();
+
+    expect(booked, isTrue);
+  });
+
   testWidgets('detail screen shows an empty reviews state', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
