@@ -11,6 +11,32 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('ParentReportProvider memuat laporan untuk orang tua aktif', () async {
+    final repository = _MemoryReportRepository()
+      ..parentReports = [
+        Report(
+          id: 'report-1',
+          bookingId: 'booking-1',
+          parentId: 'parent-1',
+          teacherId: 'teacher-1',
+          material: 'Pecahan',
+          understandingLevel: 4,
+          createdAt: DateTime(2026, 12, 19),
+        ),
+      ];
+    final provider = ParentReportProvider(
+      parentId: 'parent-1',
+      reportRepository: repository,
+    );
+    addTearDown(provider.dispose);
+
+    await provider.loadReports();
+
+    expect(repository.requestedParentId, 'parent-1');
+    expect(provider.reports.map((report) => report.id), ['report-1']);
+    expect(provider.errorMessage, isNull);
+  });
+
   test(
     'hanya memilih sesi selesai dan memulihkan draf sesi tersebut',
     () async {
@@ -154,9 +180,17 @@ class _MemoryBookingRepository extends BookingRepository {
 class _MemoryReportRepository extends ReportRepository {
   Report? createdReport;
   bool failCreate = false;
+  String? requestedParentId;
+  List<Report> parentReports = [];
 
   @override
   Future<Report?> fetchByBookingId(String bookingId) async => createdReport;
+
+  @override
+  Future<List<Report>> fetchForParent(String parentId) async {
+    requestedParentId = parentId;
+    return parentReports;
+  }
 
   @override
   Future<Report> createReport(Report report) async {

@@ -150,6 +150,21 @@ create table if not exists public.reports (
     on delete cascade
 );
 
+-- Compatible with databases that still have the legacy required summary column.
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'reports'
+      and column_name = 'summary'
+      and is_nullable = 'NO'
+  ) then
+    alter table public.reports alter column summary drop not null;
+  end if;
+end $$;
+
 create index if not exists reports_parent_created_idx
   on public.reports (parent_id, created_at desc);
 

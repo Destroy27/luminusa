@@ -180,6 +180,7 @@ Skema tabel dan kebijakan akses (RLS) ada di `docs/ARCHITECTURE.md`. Skrip SQL t
 - `004_core_tables.sql`: tabel inti, kebijakan RLS, dan trigger alur pesanan.
 - `005_teacher_reviews.sql`: ringkasan rating dan kebijakan ulasan.
 - `006_booking_update_privileges.sql`: privilege update status pesanan untuk database yang sudah dibuat.
+- `007_reports_legacy_summary.sql`: penyesuaian kolom `summary` lama agar kompatibel dengan laporan baru.
 
 Jalankan skrip secara berurutan di Supabase Dashboard > SQL Editor.
 

@@ -30,6 +30,26 @@ class ReportRepository {
     }
   }
 
+  /// Membaca laporan milik orang tua, dimulai dari laporan terbaru.
+  Future<List<Report>> fetchForParent(String parentId) async {
+    if (parentId.trim().isEmpty) {
+      throw ArgumentError.value(parentId, 'parentId', 'Tidak boleh kosong.');
+    }
+
+    try {
+      final rows = await _client
+          .from(reportsTable)
+          .select()
+          .eq('parent_id', parentId)
+          .order('created_at', ascending: false);
+      return rows
+          .map((row) => Report.fromMap(Map<String, dynamic>.from(row)))
+          .toList(growable: false);
+    } catch (error) {
+      throw _failureFrom(error, action: 'Laporan gagal dimuat');
+    }
+  }
+
   /// Membaca laporan berdasarkan sesi; `null` jika laporan belum dibuat.
   Future<Report?> fetchByBookingId(String bookingId) async {
     if (bookingId.trim().isEmpty) {
@@ -65,6 +85,11 @@ class ReportRepository {
           return const AppFailure(
             'Laporan untuk sesi ini sudah tersedia.',
             code: 'report_exists',
+          );
+        case '23502':
+          return const AppFailure(
+            'Skema laporan Supabase belum cocok. Jalankan migration laporan terbaru.',
+            code: 'report_schema_mismatch',
           );
         case '42P01':
         case '42703':

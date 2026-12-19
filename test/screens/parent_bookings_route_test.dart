@@ -9,6 +9,7 @@ import 'package:luminusa/routes/app_routes.dart';
 import 'package:luminusa/screens/booking/parent_booking_list_screen.dart';
 import 'package:luminusa/screens/home/home_screen.dart';
 import 'package:luminusa/screens/profile/profile_screen.dart';
+import 'package:luminusa/screens/report/parent_report_list_screen.dart';
 import 'package:luminusa/screens/search/teacher_search_screen.dart';
 import 'package:luminusa/services/app_config.dart';
 import 'package:provider/provider.dart';
@@ -87,7 +88,11 @@ void main() {
 
     await tester.tap(find.text('Laporan'));
     await tester.pumpAndSettle();
-    expect(find.text('Fitur ini sedang disiapkan pada T23.'), findsOneWidget);
+
+    final reportScreen = tester.widget<ParentReportListScreen>(
+      find.byType(ParentReportListScreen),
+    );
+    expect(reportScreen.parentId, 'parent-1');
     expect(find.text('Riwayat'), findsOneWidget);
     expect(find.text('Luminusa'), findsOneWidget);
     expect(find.text('Halo, Orang'), findsOneWidget);
@@ -130,6 +135,34 @@ void main() {
     expect(
       find.text(
         'Data akun tidak tersedia. Kembali ke beranda, lalu coba lagi.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('route laporan menolak parent ID yang tidak tersedia', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        onGenerateRoute: AppRouter.onGenerateRoute,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () {
+              Navigator.of(context).pushNamed(AppRoutes.parentReports);
+            },
+            child: const Text('Buka laporan'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Buka laporan'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Data akun orang tua tidak tersedia. Kembali ke beranda, lalu coba lagi.',
       ),
       findsOneWidget,
     );

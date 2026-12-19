@@ -214,6 +214,48 @@ class ReportProvider extends ChangeNotifier {
   }
 }
 
+class ParentReportProvider extends ChangeNotifier {
+  ParentReportProvider({
+    required this.parentId,
+    ReportRepository? reportRepository,
+  }) : _reportRepository = reportRepository ?? ReportRepository() {
+    if (parentId.trim().isEmpty) {
+      throw ArgumentError.value(parentId, 'parentId', 'Tidak boleh kosong.');
+    }
+  }
+
+  final String parentId;
+  final ReportRepository _reportRepository;
+
+  List<Report> reports = const [];
+  bool isLoading = false;
+  String? errorMessage;
+
+  Future<void> loadReports() async {
+    if (isLoading) return;
+
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      reports = List<Report>.unmodifiable(
+        await _reportRepository.fetchForParent(parentId),
+      );
+    } on AppFailure catch (failure) {
+      reports = const [];
+      errorMessage = failure.message;
+    } catch (error) {
+      debugPrint('ParentReportProvider: gagal memuat laporan ($error)');
+      reports = const [];
+      errorMessage = 'Laporan gagal dimuat. Periksa koneksi lalu coba lagi.';
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+}
+
 extension on ReportDraft {
   ReportDraft copyWith({
     String? material,

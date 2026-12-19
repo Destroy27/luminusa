@@ -234,7 +234,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await navigator.pushNamed(
       destination.route,
-      arguments: destination.route == AppRoutes.parentBookings
+      arguments:
+          destination.route == AppRoutes.parentBookings ||
+              destination.route == AppRoutes.parentReports
           ? parentId
           : null,
     );
