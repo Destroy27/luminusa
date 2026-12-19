@@ -91,7 +91,7 @@ Finder _actionText(String label) => find.descendant(
 );
 
 void main() {
-  testWidgets('menu Daftar pengguna di beranda admin membuka layar pengguna', (
+  testWidgets('beranda admin dari HomeScreen langsung menampilkan verifikasi dan bisa ke Pengguna', (
     tester,
   ) async {
     final authProvider = AuthProvider(
@@ -119,8 +119,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byType(AdminHomeScreen), findsOneWidget);
+    expect(find.text('Verifikasi Pengajar'), findsOneWidget);
     expect(find.text('Segera'), findsNothing);
-    await tester.tap(find.text('Daftar pengguna'));
+    await tester.tap(find.text('Pengguna'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AdminUsersScreen), findsOneWidget);
@@ -289,14 +291,15 @@ void main() {
     );
   });
 
-  testWidgets('kapsul selalu empat tab dengan Pengguna terpilih', (
+  testWidgets('kapsul selalu tiga tab dengan Pengguna terpilih', (
     tester,
   ) async {
     await _pumpScreen(tester, users: [_user('satu')]);
 
     final capsule = find.byType(AdminCapsuleNavigationBar);
     expect(capsule, findsOneWidget);
-    for (final label in ['Beranda', 'Verifikasi', 'Pengguna', 'Profil']) {
+    expect(find.byTooltip('Back'), findsNothing);
+    for (final label in ['Beranda', 'Pengguna', 'Profil']) {
       expect(
         find.descendant(of: capsule, matching: find.text(label)),
         findsOneWidget,
@@ -314,7 +317,7 @@ void main() {
   });
 
   testWidgets(
-    'beranda admin memakai kapsul empat tab dan bisa membuka Pengguna',
+    'beranda admin memakai kapsul tiga tab dan bisa membuka Pengguna',
     (tester) async {
       final authProvider = AuthProvider(
         repository: _FakeAuthRepository(
@@ -344,19 +347,21 @@ void main() {
       final capsule = find.byType(AdminCapsuleNavigationBar);
       expect(capsule, findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
-      for (final label in ['Beranda', 'Verifikasi', 'Pengguna', 'Profil']) {
+      for (final label in ['Beranda', 'Pengguna', 'Profil']) {
         expect(
           find.descendant(of: capsule, matching: find.text(label)),
           findsOneWidget,
         );
       }
 
-      await tester.tap(find.text('Daftar pengguna'));
+      await tester.tap(
+        find.descendant(of: capsule, matching: find.text('Pengguna')),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(AdminUsersScreen), findsOneWidget);
-      // Kapsul tetap empat tab di layar Pengguna.
-      for (final label in ['Beranda', 'Verifikasi', 'Pengguna', 'Profil']) {
+      // Kapsul tetap tiga tab di layar Pengguna.
+      for (final label in ['Beranda', 'Pengguna', 'Profil']) {
         expect(
           find.descendant(of: capsule, matching: find.text(label)),
           findsOneWidget,
