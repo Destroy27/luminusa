@@ -9,6 +9,7 @@ import 'package:luminusa/routes/app_routes.dart';
 import 'package:luminusa/screens/booking/parent_booking_list_screen.dart';
 import 'package:luminusa/screens/home/home_screen.dart';
 import 'package:luminusa/screens/profile/profile_screen.dart';
+import 'package:luminusa/screens/practice/practice_screen.dart';
 import 'package:luminusa/screens/report/parent_report_list_screen.dart';
 import 'package:luminusa/screens/search/teacher_search_screen.dart';
 import 'package:luminusa/services/app_config.dart';
@@ -99,7 +100,8 @@ void main() {
 
     await tester.tap(find.text('Latihan'));
     await tester.pumpAndSettle();
-    expect(find.text('Fitur ini sedang disiapkan pada T25.'), findsOneWidget);
+    expect(find.byType(PracticeScreen), findsOneWidget);
+    expect(find.text('Bank soal & latihan'), findsOneWidget);
     expect(find.text('Luminusa'), findsOneWidget);
     expect(find.text('Halo, Orang'), findsOneWidget);
 
