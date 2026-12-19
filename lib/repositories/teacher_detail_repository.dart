@@ -62,7 +62,7 @@ class TeacherDetailRepository {
           error.code == '42703' ||
           error.code == 'PGRST205') {
         return const AppFailure(
-          'Data ulasan belum tersedia. Pastikan migrasi T014 sudah dijalankan.',
+          'Data ulasan belum tersedia. Pastikan 005_teacher_reviews.sql sudah dijalankan.',
           code: 'schema_not_ready',
         );
       }
