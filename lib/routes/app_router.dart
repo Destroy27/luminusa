@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/user_role.dart';
 import '../providers/admin_user_provider.dart';
+import '../providers/auth_provider.dart';
 import '../repositories/admin_user_repository.dart';
 import '../screens/admin/admin_users_screen.dart';
 import '../screens/admin/admin_verification_screen.dart';
@@ -48,10 +50,14 @@ class AppRouter {
       case AppRoutes.home:
         return MaterialPageRoute<void>(builder: (_) => const HomeScreen());
       case AppRoutes.profile:
-        final showAppBar =
-            settings.arguments is! bool || settings.arguments as bool;
         return MaterialPageRoute<void>(
-          builder: (_) => ProfileScreen(showAppBar: showAppBar),
+          settings: settings,
+          builder: (context) => ProfileScreen(
+            asAdminTab:
+                context.read<AuthProvider>().profile?.role == UserRole.admin,
+            showAppBar:
+                settings.arguments is! bool || settings.arguments as bool,
+          ),
         );
       case AppRoutes.teacherProfileForm:
         return MaterialPageRoute<void>(

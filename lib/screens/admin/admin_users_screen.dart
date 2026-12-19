@@ -74,6 +74,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     return AdminScaffold(
       tab: AdminTab.pengguna,
       title: 'Pengguna',
+      automaticallyImplyLeading: false,
       actions: [
         IconButton(
           tooltip: 'Muat ulang',

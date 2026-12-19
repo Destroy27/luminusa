@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../admin/admin_scaffold.dart';
 import '../../models/user_role.dart';
 import '../../providers/auth_provider.dart';
 import '../../routes/app_routes.dart';
@@ -14,9 +15,31 @@ import '../../widgets/state_views.dart';
 ///
 /// Pengajar bisa melengkapi profil (T07) dan upload KTM (T08).
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, this.showAppBar = true});
+  /// `true` saat profil dibuka sebagai tab dari navigasi kapsul admin.
+  /// Kapsul bawah tetap tampil dan tombol kembali disembunyikan.
+  const ProfileScreen({
+    super.key,
+    this.asAdminTab = false,
+    this.showAppBar = true,
+  });
 
+  final bool asAdminTab;
   final bool showAppBar;
+
+  Widget _shell(BuildContext context, Widget body) {
+    if (asAdminTab) {
+      return AdminScaffold(
+        tab: AdminTab.profil,
+        title: 'Profil saya',
+        automaticallyImplyLeading: false,
+        body: body,
+      );
+    }
+    return Scaffold(
+      appBar: showAppBar ? AppBar(title: const Text('Profil saya')) : null,
+      body: body,
+    );
+  }
 
   Future<void> _pickAndUpload(BuildContext context, ImageSource source) async {
     final provider = context.read<AuthProvider>();
@@ -76,9 +99,9 @@ class ProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (profile == null) {
-      return Scaffold(
-        appBar: showAppBar ? AppBar(title: const Text('Profil saya')) : null,
-        body: const EmptyStateView(
+      return _shell(
+        context,
+        const EmptyStateView(
           title: 'Belum ada data profil',
           message: 'Masuk kembali untuk memuat data akun Anda.',
           icon: Icons.person_off_outlined,
@@ -88,9 +111,9 @@ class ProfileScreen extends StatelessWidget {
 
     final isPengajar = profile.role == UserRole.pengajar;
 
-    return Scaffold(
-      appBar: showAppBar ? AppBar(title: const Text('Profil saya')) : null,
-      body: ListView(
+    return _shell(
+      context,
+      ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           if (provider.noticeMessage != null) ...[

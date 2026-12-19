@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/state_views.dart';
+import '../admin/admin_home_screen.dart';
 
 /// Akar navigasi setelah masuk; orang tua memakai capsule nav lima tab.
 ///
@@ -44,6 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (profile.role == UserRole.orangTua) {
       return _buildParentShell(profile);
+    }
+
+    if (profile.role == UserRole.admin) {
+      return const AdminHomeScreen();
     }
 
     final entries = _menuFor(profile.role);

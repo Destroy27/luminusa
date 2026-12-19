@@ -9,6 +9,7 @@ import 'package:luminusa/repositories/auth_repository.dart';
 import 'package:luminusa/repositories/profile_repository.dart';
 import 'package:luminusa/routes/app_router.dart';
 import 'package:luminusa/screens/admin/admin_capsule_navigation_bar.dart';
+import 'package:luminusa/screens/admin/admin_home_screen.dart';
 import 'package:luminusa/screens/admin/admin_verification_screen.dart';
 import 'package:luminusa/screens/profile/profile_screen.dart';
 import 'package:luminusa/services/app_config.dart';
@@ -103,6 +104,12 @@ void main() {
     );
 
     expect(find.text('2 pengajar menunggu keputusan'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(
+        'Pengajar ini belum mengunggah foto KTM. Minta pengajar mengunggahnya dulu sebelum disetujui.',
+      ),
+      200,
+    );
     expect(
       find.text(
         'Pengajar ini belum mengunggah foto KTM. Minta pengajar mengunggahnya dulu sebelum disetujui.',
@@ -159,23 +166,64 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
   });
 
-  testWidgets('kapsul admin memiliki tiga tab dengan Verifikasi terpilih', (
+  testWidgets('kapsul admin memiliki tiga tab dengan Beranda terpilih', (
     tester,
   ) async {
     await _pumpScreen(tester, pending: [_teacher('satu')]);
 
     expect(find.byType(AdminCapsuleNavigationBar), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    for (final label in ['Beranda', 'Verifikasi', 'Profil']) {
+    for (final label in ['Beranda', 'Pengguna', 'Profil']) {
       expect(find.text(label), findsOneWidget);
     }
 
     final selected = tester
-        .widgetList<Semantics>(find.byType(Semantics))
+        .widgetList<Semantics>(
+          find.descendant(
+            of: find.byType(AdminCapsuleNavigationBar),
+            matching: find.byType(Semantics),
+          ),
+        )
         .where((semantics) => semantics.properties.selected == true);
     expect(selected.map((semantics) => semantics.properties.label), [
-      'Verifikasi Pengajar',
+      'Beranda Verifikasi',
     ]);
+  });
+
+  testWidgets('beranda admin langsung menampilkan verifikasi dan filter segmen', (
+    tester,
+  ) async {
+    final provider = _createProvider([
+      _teacher('dengan-ktm', ktmUrl: 'https://example.com/ktm.jpg'),
+      _teacher('tanpa-ktm'),
+    ]);
+    addTearDown(provider.dispose);
+    await provider.restoreSession();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          onGenerateRoute: AppRouter.onGenerateRoute,
+          home: const AdminHomeScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verifikasi Pengajar'), findsOneWidget);
+    expect(find.text('Menu admin'), findsNothing);
+    expect(find.text('Pengajar dengan-ktm'), findsOneWidget);
+
+    await tester.tap(find.text('Siap (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pengajar dengan-ktm'), findsOneWidget);
+    expect(find.text('Pengajar tanpa-ktm'), findsNothing);
+
+    await tester.tap(find.text('Belum KTM (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pengajar dengan-ktm'), findsNothing);
+    expect(find.text('Pengajar tanpa-ktm'), findsOneWidget);
   });
 
   testWidgets('tab Beranda menutup layar dan tab Profil membuka profil', (
@@ -217,6 +265,47 @@ void main() {
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
     expect(find.byType(ProfileScreen), findsOneWidget);
+  });
+
+  testWidgets('tab profil admin memakai kapsul bawah tanpa tombol kembali', (
+    tester,
+  ) async {
+    final provider = _createProvider([_teacher('satu')]);
+    addTearDown(provider.dispose);
+    await provider.restoreSession();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          onGenerateRoute: AppRouter.onGenerateRoute,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AdminVerificationScreen(),
+                  ),
+                ),
+                child: const Text('Buka'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Buka'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.byType(AdminCapsuleNavigationBar), findsOneWidget);
+    expect(find.byTooltip('Back'), findsNothing);
+    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.text('Pengguna'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
   });
 
   testWidgets('tampilan tetap rapi di HP 360 lebar dengan huruf 1,3 kali', (
