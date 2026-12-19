@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:luminusa/models/app_failure.dart';
 import 'package:luminusa/models/question.dart';
 import 'package:luminusa/repositories/question_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,6 +14,8 @@ void main() {
     late QuestionRepository repository;
     late String requestMethod;
     late Uri requestUri;
+    var responseStatus = HttpStatus.ok;
+    Object? responseBody;
 
     setUp(() async {
       requestMethod = '';
@@ -22,21 +25,24 @@ void main() {
         requestMethod = request.method;
         requestUri = request.uri;
         request.response
-          ..statusCode = HttpStatus.ok
+          ..statusCode = responseStatus
           ..headers.contentType = ContentType.json
           ..write(
-            jsonEncode([
-              _questionRow(
-                id: 1,
-                subject: 'Bahasa Indonesia',
-                prompt: 'Apa lawan kata rajin?',
-              ),
-              _questionRow(
-                id: 2,
-                subject: 'Matematika',
-                prompt: 'Berapakah hasil 2 + 2?',
-              ),
-            ]),
+            jsonEncode(
+              responseBody ??
+                  [
+                    _questionRow(
+                      id: '8d332b79-a1a6-42de-9f7c-e52229d1cda8',
+                      subject: 'Bahasa Indonesia',
+                      prompt: 'Apa lawan kata rajin?',
+                    ),
+                    _questionRow(
+                      id: 'd2a3ae96-2e50-4a2d-b04a-71a101a4d39b',
+                      subject: 'Matematika',
+                      prompt: 'Berapakah hasil 2 + 2?',
+                    ),
+                  ],
+            ),
           );
         await request.response.close();
       });
@@ -73,11 +79,38 @@ void main() {
         ]);
       },
     );
+
+    test('menjelaskan migration saat kolom soal belum tersedia', () async {
+      responseStatus = HttpStatus.badRequest;
+      responseBody = {
+        'code': '42703',
+        'details': null,
+        'hint': null,
+        'message': 'column grade_level does not exist',
+      };
+
+      await expectLater(
+        repository.fetchPublished(),
+        throwsA(
+          isA<AppFailure>()
+              .having(
+                (failure) => failure.code,
+                'code',
+                'question_schema_missing',
+              )
+              .having(
+                (failure) => failure.message,
+                'message',
+                contains('008_questions_schema_compatibility.sql'),
+              ),
+        ),
+      );
+    });
   });
 }
 
 Map<String, dynamic> _questionRow({
-  required int id,
+  required String id,
   required String subject,
   required String prompt,
 }) {

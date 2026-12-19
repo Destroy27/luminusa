@@ -8,8 +8,8 @@ class Question {
     required this.correctOptionIndex,
     this.explanation,
   }) : options = List<String>.unmodifiable(options) {
-    if (id <= 0) {
-      throw RangeError.value(id, 'id', 'Harus lebih besar dari nol.');
+    if (id.trim().isEmpty) {
+      throw ArgumentError.value(id, 'id', 'Tidak boleh kosong.');
     }
     if (subject.trim().isEmpty) {
       throw ArgumentError.value(subject, 'subject', 'Tidak boleh kosong.');
@@ -38,7 +38,7 @@ class Question {
     }
   }
 
-  final int id;
+  final String id;
   final String subject;
   final int gradeLevel;
   final String prompt;
@@ -53,7 +53,7 @@ class Question {
     }
 
     return Question(
-      id: _requiredInt(map, 'id'),
+      id: _requiredId(map, 'id'),
       subject: _requiredString(map, 'subject'),
       gradeLevel: _requiredInt(map, 'grade_level'),
       prompt: _requiredString(map, 'prompt'),
@@ -80,5 +80,15 @@ class Question {
     if (value is int) return value;
     if (value is num && value == value.toInt()) return value.toInt();
     throw FormatException('Kolom soal "$key" bukan bilangan bulat.');
+  }
+
+  static String _requiredId(Map<String, dynamic> map, String key) {
+    final value = map[key];
+    if (value is String && value.trim().isNotEmpty) return value;
+    if (value is int && value > 0) return value.toString();
+    if (value is num && value == value.toInt() && value > 0) {
+      return value.toInt().toString();
+    }
+    throw FormatException('Kolom soal "$key" tidak valid.');
   }
 }

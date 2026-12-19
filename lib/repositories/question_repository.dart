@@ -43,11 +43,15 @@ class QuestionRepository {
           code: 'forbidden',
         );
       }
-      if (error.code == '42P01' ||
-          error.code == '42703' ||
-          error.code == 'PGRST204') {
+      if (error.code == '42P01') {
         return const AppFailure(
-          'Skema soal belum tersedia. Jalankan skrip SQL inti terbaru di Supabase.',
+          'Tabel soal belum tersedia. Pastikan skrip SQL inti sudah dijalankan di Supabase.',
+          code: 'question_schema_missing',
+        );
+      }
+      if (error.code == '42703' || error.code == 'PGRST204') {
+        return const AppFailure(
+          'Skema soal belum diperbarui. Jalankan 008_questions_schema_compatibility.sql di Supabase.',
           code: 'question_schema_missing',
         );
       }

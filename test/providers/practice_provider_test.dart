@@ -8,21 +8,21 @@ void main() {
     final provider = PracticeProvider(
       questionRepository: _MemoryQuestionRepository([
         _question(
-          id: 1,
+          id: 'question-1',
           subject: 'Matematika',
           prompt: '2 + 2?',
           options: ['3', '4'],
           correctOptionIndex: 1,
         ),
         _question(
-          id: 2,
+          id: 'question-2',
           subject: 'Matematika',
           prompt: '5 + 3?',
           options: ['8', '7'],
           correctOptionIndex: 0,
         ),
         _question(
-          id: 3,
+          id: 'question-3',
           subject: 'IPA',
           prompt: 'Organ untuk bernapas?',
           options: ['Paru-paru', 'Jantung'],
@@ -51,7 +51,7 @@ void main() {
 }
 
 Question _question({
-  required int id,
+  required String id,
   required String subject,
   required String prompt,
   required List<String> options,

@@ -1,4 +1,5 @@
--- Soal orisinal kelas 4 untuk enam mapel awal; aman dijalankan ulang.
+-- Soal orisinal kelas 4 untuk enam mapel awal; jalankan setelah 008_questions_schema_compatibility.sql.
+-- Aman dijalankan ulang.
 with seed (subject, grade_level, prompt, options, correct_option_index, explanation) as (
   values
     (
