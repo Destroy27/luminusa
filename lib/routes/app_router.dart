@@ -9,6 +9,7 @@ import '../screens/booking/teacher_booking_list_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/teacher_profile_form_screen.dart';
+import '../screens/report/report_form_screen.dart';
 import '../screens/search/teacher_search_screen.dart';
 import 'app_routes.dart';
 
@@ -76,6 +77,18 @@ class AppRouter {
           settings: settings,
           builder: (_) => TeacherBookingListScreen(teacherId: teacherId),
         );
+      case AppRoutes.teacherReportForm:
+        final teacherId = settings.arguments;
+        if (teacherId is! String || teacherId.trim().isEmpty) {
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) => const _MissingReportTeacherIdScreen(),
+          );
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ReportFormScreen(teacherId: teacherId),
+        );
       case AppRoutes.parentReports:
         return MaterialPageRoute<void>(
           settings: settings,
@@ -97,6 +110,36 @@ class AppRouter {
       default:
         return null;
     }
+  }
+}
+
+class _MissingReportTeacherIdScreen extends StatelessWidget {
+  const _MissingReportTeacherIdScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Isi laporan sesi')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Data akun pengajar tidak tersedia. Kembali ke beranda, lalu coba lagi.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: const Text('Kembali'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
