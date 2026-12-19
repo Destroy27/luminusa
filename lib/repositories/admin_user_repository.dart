@@ -10,7 +10,7 @@ import '../services/supabase_service.dart';
 /// status akun (suspend, blacklist).
 ///
 /// Keduanya memanggil fungsi server di
-/// `supabase/006_admin_users_management.sql`. Fungsi itu baru ada setelah
+/// `supabase/010_admin_users_management.sql`. Fungsi itu baru ada setelah
 /// skrip tersebut dijalankan di Supabase; sebelum itu pemanggilan gagal
 /// dengan pesan [serverNotReadyMessage].
 class AdminUserRepository {
@@ -26,7 +26,7 @@ class AdminUserRepository {
 
   /// Pesan saat skrip admin belum dijalankan di server.
   static const String serverNotReadyMessage =
-      'Fitur pengguna belum tersedia di server. Skrip admin (006) perlu dijalankan lebih dulu.';
+      'Fitur pengguna belum tersedia di server. Skrip admin (010) perlu dijalankan lebih dulu.';
 
   SupabaseClient get _client =>
       _clientOverride ?? SupabaseService.instance.client;
