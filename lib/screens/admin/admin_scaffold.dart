@@ -7,51 +7,61 @@ import 'admin_capsule_navigation_bar.dart';
 
 /// Tab navigasi bawah layar admin.
 ///
-/// Jumlah dan urutan tab selalu sama di semua layar admin, dan tab aktif
-/// menyesuaikan layar yang sedang terbuka.
+/// Beranda langsung menampilkan panel verifikasi pengajar sehingga tab bawah
+/// cukup memuat tiga tujuan utama: Beranda, Pengguna, dan Profil.
 enum AdminTab {
-  beranda('Beranda', 'Beranda', Icons.home_outlined),
-  verifikasi('Verifikasi', 'Verifikasi Pengajar', Icons.verified_user_outlined),
-  pengguna('Pengguna', 'Daftar Pengguna', Icons.groups_outlined),
-  profil('Profil', 'Profil Saya', Icons.person_outline);
+  beranda(
+    'Beranda',
+    'Beranda Verifikasi',
+    Icons.verified_user_outlined,
+    Icons.verified_user_rounded,
+  ),
+  pengguna(
+    'Pengguna',
+    'Daftar Pengguna',
+    Icons.groups_outlined,
+    Icons.groups_rounded,
+  ),
+  profil(
+    'Profil',
+    'Profil Saya',
+    Icons.person_outline,
+    Icons.person_rounded,
+  );
 
-  const AdminTab(this.label, this.tooltip, this.icon);
+  const AdminTab(this.label, this.tooltip, this.icon, this.selectedIcon);
 
   final String label;
   final String tooltip;
   final IconData icon;
+  final IconData selectedIcon;
 }
 
 /// Membuka [tab] dari layar admin [current].
-///
-/// Layar admin ditumpuk di atas beranda. Beranda menutup semua layar di
-/// atasnya, Verifikasi dan Pengguna menutup layar admin lain lalu membuka
-/// layar tujuan, dan Profil membuka halaman profil di atas layar sekarang.
 void openAdminTab(
   BuildContext context,
   AdminTab tab, {
   required AdminTab current,
 }) {
+  final navigator = Navigator.of(context);
+  if (tab == AdminTab.beranda) {
+    navigator.popUntil((route) => route.isFirst);
+    return;
+  }
   if (tab == current) return;
 
-  final navigator = Navigator.of(context);
   switch (tab) {
     case AdminTab.beranda:
       navigator.popUntil((route) => route.isFirst);
     case AdminTab.profil:
       navigator.pushNamed(AppRoutes.profile);
-    case AdminTab.verifikasi:
     case AdminTab.pengguna:
       navigator.popUntil((route) => route.isFirst);
-      navigator.pushNamed(
-        tab == AdminTab.verifikasi
-            ? AppRoutes.adminVerification
-            : AppRoutes.adminUsers,
-      );
+      navigator.pushNamed(AppRoutes.adminUsers);
   }
 }
 
-/// Kerangka layar admin: bilah atas, isi, dan kapsul empat tab yang sama.
+/// Kerangka layar admin: bilah atas bergaya ringkas, isi, dan kapsul tiga tab.
 class AdminScaffold extends StatelessWidget {
   const AdminScaffold({
     super.key,
@@ -59,18 +69,27 @@ class AdminScaffold extends StatelessWidget {
     required this.title,
     required this.body,
     this.actions,
+    this.automaticallyImplyLeading = true,
   });
 
-  /// Tab yang aktif, yaitu tab layar ini.
   final AdminTab tab;
   final String title;
   final Widget body;
   final List<Widget>? actions;
 
+  /// Tombol kembali otomatis dimatikan untuk tab yang bisa dipindah lewat
+  /// kapsul bawah, supaya navigasi tidak dobel.
+  final bool automaticallyImplyLeading;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title), actions: actions),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(title),
+        actions: actions,
+        automaticallyImplyLeading: automaticallyImplyLeading,
+      ),
       body: body,
       bottomNavigationBar: AdminCapsuleNavigationBar(
         selected: tab,
