@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../models/booking.dart';
 import '../../providers/booking_provider.dart';
 import '../../repositories/booking_repository.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
 
@@ -31,6 +32,7 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
     repository: widget.repository,
     parentBookingsStream: widget.parentBookingsStream,
   );
+  BookingStatus? _selectedStatus;
 
   @override
   void initState() {
@@ -98,20 +100,16 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bookings = _provider.parentBookings;
+    final allBookings = _provider.parentBookings;
+    final bookings = _selectedStatus == null
+        ? allBookings
+        : allBookings
+              .where((booking) => booking.status == _selectedStatus)
+              .toList(growable: false);
     final reminders = _provider.upcomingParentReminders;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Riwayat'),
-        actions: [
-          IconButton(
-            tooltip: 'Muat ulang',
-            onPressed: _provider.isLoadingParentBookings ? null : _reload,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+      backgroundColor: AppColors.background,
       body: _provider.isLoadingParentBookings && bookings.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : _provider.parentBookingsError != null && bookings.isEmpty
@@ -122,6 +120,37 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(AppSpacing.md),
                 children: [
+                  _HistoryHeader(
+                    onRefresh: _provider.isLoadingParentBookings
+                        ? null
+                        : _reload,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _StatusChip(
+                          label: 'Semua',
+                          selected: _selectedStatus == null,
+                          onSelected: () =>
+                              setState(() => _selectedStatus = null),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        for (final status in BookingStatus.values) ...[
+                          _StatusChip(
+                            label: status.label,
+                            selected: _selectedStatus == status,
+                            onSelected: () =>
+                                setState(() => _selectedStatus = status),
+                          ),
+                          if (status != BookingStatus.batal)
+                            const SizedBox(width: AppSpacing.sm),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   if (_provider.parentBookingsError != null)
                     _buildInlineError(_provider.parentBookingsError!),
                   if (_provider.parentBookingsRealtimeError != null)
@@ -186,6 +215,169 @@ class _ParentBookingListScreenState extends State<ParentBookingListScreen> {
   }
 }
 
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.status});
+
+  final BookingStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _statusStyle(status);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: style.$1,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        status.label,
+        style: TextStyle(
+          color: style.$2,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+(Color, Color) _statusStyle(BookingStatus status) {
+  switch (status) {
+    case BookingStatus.menunggu:
+      return (AppColors.warningSurface, AppColors.warning);
+    case BookingStatus.diterima:
+      return (AppColors.infoSurface, AppColors.primaryDark);
+    case BookingStatus.selesai:
+      return (AppColors.successSurface, AppColors.success);
+    case BookingStatus.ditolak:
+    case BookingStatus.batal:
+      return (AppColors.dangerSurface, AppColors.danger);
+  }
+}
+
+class _BookingDetailRow extends StatelessWidget {
+  const _BookingDetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: AppColors.primary),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          '$label: ',
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(color: AppColors.textPrimary),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HistoryHeader extends StatelessWidget {
+  const _HistoryHeader({required this.onRefresh});
+
+  final VoidCallback? onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        gradient: const LinearGradient(
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Riwayat',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Pantau perjalanan pesanan belajarmu',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.88),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Muat ulang',
+            onPressed: onRefresh,
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.18),
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+      selectedColor: AppColors.infoSurface,
+      backgroundColor: AppColors.surface,
+      side: BorderSide(
+        color: selected ? AppColors.primaryLight : AppColors.cardBorder,
+      ),
+      labelStyle: theme.textTheme.labelMedium?.copyWith(
+        color: selected ? AppColors.primary : AppColors.textSecondary,
+        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+      ),
+    );
+  }
+}
+
 class _SessionReminderCard extends StatelessWidget {
   const _SessionReminderCard({required this.booking});
 
@@ -207,9 +399,17 @@ class _SessionReminderCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          Icon(
-            Icons.notifications_active_outlined,
-            color: theme.colorScheme.primary,
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.warningSurface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            ),
+            child: const Icon(
+              Icons.notifications_active_outlined,
+              color: AppColors.warning,
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -262,18 +462,43 @@ class _BookingCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.infoSurface,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                ),
+                child: const Icon(
+                  Icons.person_outline,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   booking.subject,
-                  style: theme.textTheme.titleMedium,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              Chip(label: Text(booking.status.label)),
+              _StatusBadge(status: booking.status),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('Tanggal: $dateLabel'),
-          Text('Waktu: $startTime–$endTime'),
+          _BookingDetailRow(
+            icon: Icons.calendar_month_outlined,
+            label: 'Tanggal',
+            value: dateLabel,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          _BookingDetailRow(
+            icon: Icons.schedule_outlined,
+            label: 'Waktu',
+            value: '$startTime–$endTime',
+          ),
           if (booking.notes != null && booking.notes!.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Text('Catatan: ${booking.notes}'),

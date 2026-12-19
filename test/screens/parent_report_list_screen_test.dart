@@ -26,7 +26,7 @@ void main() {
 
     expect(repository.requestedParentId, 'parent-1');
     expect(find.text('Pecahan sederhana'), findsOneWidget);
-    expect(find.textContaining('Tingkat pemahaman: 4 dari 5'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
 
     await tester.tap(find.text('Pecahan sederhana'));
     await tester.pumpAndSettle();

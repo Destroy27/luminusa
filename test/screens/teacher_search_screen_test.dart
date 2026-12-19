@@ -31,7 +31,7 @@ void main() {
 
     expect(find.text('Mata pelajaran'), findsOneWidget);
     expect(find.text('Pilih jadwal'), findsOneWidget);
-    expect(find.text('Urutkan terdekat'), findsOneWidget);
+    expect(find.text('Terdekat'), findsOneWidget);
     expect(find.text('Ayu Pengajar'), findsOneWidget);
     expect(find.text('Mapel: Matematika'), findsOneWidget);
   });
@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'IPA');
-    await tester.tap(find.text('Urutkan terdekat'));
+    await tester.tap(find.text('Terdekat'));
     await tester.pumpAndSettle();
 
     expect(repository.requestedSubject, 'IPA');

@@ -6,6 +6,7 @@ import '../../models/question.dart';
 import '../../providers/practice_provider.dart';
 import '../../routes/app_routes.dart';
 import '../../repositories/question_repository.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_button.dart';
@@ -47,7 +48,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Bank soal & latihan')),
+      backgroundColor: AppColors.background,
       body: _provider.isLoading && _provider.questions.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : _provider.errorMessage != null && _provider.questions.isEmpty
@@ -105,6 +106,54 @@ class _PracticeScreenState extends State<PracticeScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            gradient: const LinearGradient(
+              colors: [AppColors.brandBlue, AppColors.brandPurple],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Latihan',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Pilih mapel dan uji pemahamanmu',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.88),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.school_outlined, color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         if (widget.parentId != null) ...[
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).pushNamed(
@@ -121,23 +170,28 @@ class _PracticeScreenState extends State<PracticeScreen> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: AppSpacing.sm),
-        for (final subject in _provider.subjects) ...[
-          AppCard(
-            padding: EdgeInsets.zero,
-            onTap: () => _provider.selectSubject(subject),
-            child: ListTile(
-              leading: const CircleAvatar(
-                child: Icon(Icons.menu_book_outlined),
-              ),
-              title: Text(subject),
-              subtitle: Text(
-                '${_provider.questions.where((question) => question.subject == subject).length} soal',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-            ),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: AppSpacing.sm,
+            crossAxisSpacing: AppSpacing.sm,
+            childAspectRatio: 1.08,
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+          itemCount: _provider.subjects.length,
+          itemBuilder: (context, index) {
+            final subject = _provider.subjects[index];
+            final count = _provider.questions
+                .where((question) => question.subject == subject)
+                .length;
+            return _SubjectPracticeCard(
+              subject: subject,
+              questionCount: count,
+              onTap: () => _provider.selectSubject(subject),
+            );
+          },
+        ),
       ],
     );
   }
@@ -265,10 +319,22 @@ class _PracticeScreenState extends State<PracticeScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.emoji_events_outlined,
-                size: 52,
-                color: theme.colorScheme.primary,
+              Container(
+                width: 84,
+                height: 84,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.brandBlue, AppColors.brandPurple],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.emoji_events_outlined,
+                  size: 42,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               Text('Latihan selesai', style: theme.textTheme.titleLarge),
@@ -292,6 +358,81 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubjectPracticeCard extends StatelessWidget {
+  const _SubjectPracticeCard({
+    required this.subject,
+    required this.questionCount,
+    required this.onTap,
+  });
+
+  final String subject;
+  final int questionCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final icon = subject.toLowerCase().contains('matematika')
+        ? Icons.calculate_outlined
+        : subject.toLowerCase().contains('bahasa')
+        ? Icons.language_outlined
+        : subject.toLowerCase().contains('ipa')
+        ? Icons.science_outlined
+        : Icons.menu_book_outlined;
+    final color = subject.toLowerCase().contains('matematika')
+        ? const Color(0xFFEDE9FE)
+        : subject.toLowerCase().contains('bahasa')
+        ? const Color(0xFFFFE4E6)
+        : subject.toLowerCase().contains('ipa')
+        ? const Color(0xFFDBEAFE)
+        : AppColors.infoSurface;
+    final iconColor = subject.toLowerCase().contains('matematika')
+        ? AppColors.brandPurple
+        : subject.toLowerCase().contains('bahasa')
+        ? const Color(0xFFE11D48)
+        : subject.toLowerCase().contains('ipa')
+        ? AppColors.primary
+        : AppColors.primaryDark;
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      onTap: onTap,
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              child: Icon(icon, color: iconColor),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              subject,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '$questionCount soal',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );
