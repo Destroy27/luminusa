@@ -20,13 +20,18 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     this.asAdminTab = false,
+    this.asTeacherTab = false,
     this.showAppBar = true,
   });
 
   final bool asAdminTab;
+  final bool asTeacherTab;
   final bool showAppBar;
 
   Widget _shell(BuildContext context, Widget body) {
+    if (asTeacherTab) {
+      return Scaffold(appBar: null, body: body);
+    }
     if (asAdminTab) {
       return AdminScaffold(
         tab: AdminTab.profil,

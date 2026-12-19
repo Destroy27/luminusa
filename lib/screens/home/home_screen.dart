@@ -11,6 +11,7 @@ import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/state_views.dart';
 import '../admin/admin_home_screen.dart';
+import '../profile/profile_screen.dart';
 
 /// Akar navigasi setelah masuk; orang tua memakai capsule nav lima tab.
 ///
@@ -66,47 +67,81 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [_buildAccountMenu()],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          _GreetingCard(profile: profile),
-          const SizedBox(height: AppSpacing.lg),
-          Text('Menu utama', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          for (final entry in entries) ...[
-            AppMenuTile(
-              icon: entry.icon,
-              title: entry.title,
-              subtitle: entry.subtitle,
-              onTap: () {
-                if (entry.route != null) {
-                  Navigator.of(context).pushNamed(
-                    entry.route!,
-                    arguments:
-                        entry.route == AppRoutes.parentBookings ||
-                            entry.route == AppRoutes.teacherBookings ||
-                            entry.route == AppRoutes.teacherReportForm ||
-                            entry.route == AppRoutes.teacherReviews ||
-                            entry.route == AppRoutes.teacherPractice
-                        ? profile.id
-                        : null,
-                  );
-                  return;
-                }
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(content: Text('${entry.title} belum tersedia.')),
-                  );
-              },
+      body: profile.role == UserRole.pengajar && _selectedIndex == 1
+          ? const ProfileScreen(asTeacherTab: true, showAppBar: false)
+          : ListView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              children: [
+                _GreetingCard(profile: profile),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  'Menu utama',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final crossAxisCount = constraints.maxWidth >= 600 ? 3 : 2;
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: entries.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        crossAxisSpacing: AppSpacing.sm,
+                        mainAxisSpacing: AppSpacing.sm,
+                        childAspectRatio: 1.35,
+                      ),
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        return _TeacherMenuCard(
+                          entry: entry,
+                          onTap: () {
+                            if (entry.route != null) {
+                              if (profile.role == UserRole.pengajar &&
+                                  entry.route == AppRoutes.profile) {
+                                setState(() => _selectedIndex = 1);
+                                return;
+                              }
+                              Navigator.of(context).pushNamed(
+                                entry.route!,
+                                arguments:
+                                    entry.route == AppRoutes.parentBookings ||
+                                        entry.route ==
+                                            AppRoutes.teacherBookings ||
+                                        entry.route ==
+                                            AppRoutes.teacherReportForm ||
+                                        entry.route ==
+                                            AppRoutes.teacherReviews ||
+                                        entry.route == AppRoutes.teacherPractice
+                                    ? profile.id
+                                    : null,
+                              );
+                              return;
+                            }
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    '${entry.title} belum tersedia.',
+                                  ),
+                                ),
+                              );
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (!provider.isConfigured)
+                  InlineMessage(
+                    message: provider.setupHint,
+                    kind: MessageKind.info,
+                  ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          if (!provider.isConfigured)
-            InlineMessage(message: provider.setupHint, kind: MessageKind.info),
-        ],
-      ),
       bottomNavigationBar: RoleNavigationBar(
         role: profile.role,
         selectedIndex: _selectedIndex,
@@ -186,6 +221,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     setState(() => _selectedIndex = index);
+
+    if (profile.role == UserRole.pengajar) {
+      return;
+    }
 
     if (profile.role == UserRole.admin) {
       await Navigator.of(context).pushNamed(AppRoutes.adminVerification);
@@ -636,6 +675,57 @@ class _GreetingCard extends StatelessWidget {
                       : Icons.hourglass_empty,
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TeacherMenuCard extends StatelessWidget {
+  const _TeacherMenuCard({required this.entry, required this.onTap});
+
+  final _MenuEntry entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.infoSurface,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            ),
+            child: Icon(entry.icon, color: AppColors.primary),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            entry.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            entry.subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+              height: 1.25,
+            ),
           ),
         ],
       ),
