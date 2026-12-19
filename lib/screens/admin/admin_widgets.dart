@@ -46,12 +46,16 @@ class AdminLabelChip extends StatelessWidget {
               ),
               const SizedBox(width: 6),
             ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: foreground,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: foreground,
+                ),
               ),
             ),
           ],
@@ -80,7 +84,7 @@ class AdminDetailLine extends StatelessWidget {
         ),
       ],
     );
-    }
+  }
 }
 
 /// Tombol aksi admin bergaris dengan warna bebas (merah, kuning, hijau).

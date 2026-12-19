@@ -10,14 +10,13 @@ import 'admin_capsule_navigation_bar.dart';
 /// Jumlah dan urutan tab selalu sama di semua layar admin, dan tab aktif
 /// menyesuaikan layar yang sedang terbuka.
 enum AdminTab {
-  beranda(0, 'Beranda', 'Beranda', Icons.home_outlined),
-  verifikasi(1, 'Verifikasi', 'Verifikasi Pengajar', Icons.verified_user_outlined),
-  pengguna(2, 'Pengguna', 'Daftar Pengguna', Icons.groups_outlined),
-  profil(3, 'Profil', 'Profil Saya', Icons.person_outline);
+  beranda('Beranda', 'Beranda', Icons.home_outlined),
+  verifikasi('Verifikasi', 'Verifikasi Pengajar', Icons.verified_user_outlined),
+  pengguna('Pengguna', 'Daftar Pengguna', Icons.groups_outlined),
+  profil('Profil', 'Profil Saya', Icons.person_outline);
 
-  const AdminTab(this.index, this.label, this.tooltip, this.icon);
+  const AdminTab(this.label, this.tooltip, this.icon);
 
-  final int index;
   final String label;
   final String tooltip;
   final IconData icon;
@@ -75,8 +74,7 @@ class AdminScaffold extends StatelessWidget {
       body: body,
       bottomNavigationBar: AdminCapsuleNavigationBar(
         selected: tab,
-        onTabSelected: (target) =>
-            openAdminTab(context, target, current: tab),
+        onTabSelected: (target) => openAdminTab(context, target, current: tab),
       ),
     );
   }
@@ -89,10 +87,9 @@ ButtonStyle? adminOutlinedStyle(BuildContext context, Color color) {
 
   return base?.copyWith(
     foregroundColor: WidgetStateProperty.resolveWith(
-      (states) =>
-          states.contains(WidgetState.disabled)
-              ? AppColors.textSecondary
-              : color,
+      (states) => states.contains(WidgetState.disabled)
+          ? AppColors.textSecondary
+          : color,
     ),
     backgroundColor: const WidgetStatePropertyAll(Colors.white),
     padding: const WidgetStatePropertyAll(
@@ -100,9 +97,7 @@ ButtonStyle? adminOutlinedStyle(BuildContext context, Color color) {
     ),
     side: WidgetStateProperty.resolveWith(
       (states) => BorderSide(
-        color: states.contains(WidgetState.disabled)
-            ? AppColors.border
-            : color,
+        color: states.contains(WidgetState.disabled) ? AppColors.border : color,
         width: 1.5,
       ),
     ),

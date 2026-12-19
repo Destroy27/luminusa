@@ -4,14 +4,13 @@ import 'package:provider/provider.dart';
 import '../../models/user_profile.dart';
 import '../../models/user_role.dart';
 import '../../providers/auth_provider.dart';
-import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/state_views.dart';
-import 'admin_capsule_navigation_bar.dart';
+import 'admin_scaffold.dart';
 
 /// Panel admin untuk meninjau pengajar (T09).
 class AdminVerificationScreen extends StatefulWidget {
@@ -79,36 +78,22 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
     }
   }
 
-  void _onTabSelected(int index) {
-    if (index == 1) return;
-    if (index == 0) {
-      Navigator.of(context).maybePop();
-      return;
-    }
-    Navigator.of(context).pushNamed(AppRoutes.profile);
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<AuthProvider>();
     final profile = provider.profile;
     final isBusy = provider.isBusy || _processingId != null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Verifikasi pengajar'),
-        actions: [
-          IconButton(
-            onPressed: provider.isBusy ? null : _reload,
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Muat ulang',
-          ),
-        ],
-      ),
-      bottomNavigationBar: AdminCapsuleNavigationBar(
-        selectedIndex: 1,
-        onDestinationSelected: _onTabSelected,
-      ),
+    return AdminScaffold(
+      tab: AdminTab.verifikasi,
+      title: 'Verifikasi pengajar',
+      actions: [
+        IconButton(
+          onPressed: provider.isBusy ? null : _reload,
+          icon: const Icon(Icons.refresh),
+          tooltip: 'Muat ulang',
+        ),
+      ],
       body: profile?.role != UserRole.admin
           ? const EmptyStateView(
               title: 'Khusus admin',

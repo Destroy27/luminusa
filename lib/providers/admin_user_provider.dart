@@ -25,9 +25,6 @@ class AdminUserProvider extends ChangeNotifier {
   /// ID pengguna yang statusnya sedang diubah.
   String? _processingUserId;
 
-  /// `false` berarti server belum bisa menyimpan status akun.
-  bool _canModerate = true;
-
   List<AdminUserSummary> get users => _users;
   UsersLoadStatus get status => _status;
   bool get isLoading => _status == UsersLoadStatus.loading;
@@ -35,7 +32,6 @@ class AdminUserProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String? get noticeMessage => _noticeMessage;
   String? get processingUserId => _processingUserId;
-  bool get canModerate => _canModerate;
 
   /// Memuat ulang daftar semua pengguna.
   Future<void> loadUsers() async {
@@ -46,7 +42,6 @@ class AdminUserProvider extends ChangeNotifier {
 
     try {
       _users = await repository.fetchUsers();
-      _canModerate = repository.canModerate;
       _status = UsersLoadStatus.ready;
     } on AppFailure catch (failure) {
       _errorMessage = failure.message;
@@ -63,6 +58,7 @@ class AdminUserProvider extends ChangeNotifier {
   Future<bool> setAccountStatus({
     required String userId,
     required AccountStatus status,
+    String reason = '',
   }) async {
     if (_processingUserId != null) return false;
 
@@ -72,18 +68,28 @@ class AdminUserProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await repository.setAccountStatus(userId: userId, status: status);
+      await repository.setAccountStatus(
+        userId: userId,
+        status: status,
+        reason: reason,
+      );
+      final trimmedReason = reason.trim();
       _users = [
         for (final user in _users)
           if (user.id == userId)
-            user.copyWith(accountStatus: status)
+            user.copyWith(
+              accountStatus: status,
+              statusReason: trimmedReason,
+              clearStatusReason: trimmedReason.isEmpty,
+              statusChangedAt: DateTime.now(),
+            )
           else
             user,
       ];
       _noticeMessage = switch (status) {
-        AccountStatus.active => 'Akun diaktifkan kembali.',
-        AccountStatus.suspended => 'Akun ditangguhkan.',
-        AccountStatus.blacklisted => 'Akun masuk daftar hitam.',
+        AccountStatus.active => 'Akun berhasil diaktifkan kembali.',
+        AccountStatus.suspended => 'Akun berhasil ditangguhkan (suspend).',
+        AccountStatus.blacklisted => 'Akun berhasil masuk daftar hitam.',
       };
       return true;
     } on AppFailure catch (failure) {
@@ -97,5 +103,13 @@ class AdminUserProvider extends ChangeNotifier {
       _processingUserId = null;
       notifyListeners();
     }
+  }
+
+  /// Menghapus pesan error atau pemberitahuan yang sudah dibaca.
+  void clearMessages() {
+    if (_errorMessage == null && _noticeMessage == null) return;
+    _errorMessage = null;
+    _noticeMessage = null;
+    notifyListeners();
   }
 }

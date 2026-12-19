@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_profile.dart';
@@ -31,9 +31,7 @@ class AdminHomeScreen extends StatelessWidget {
     return AdminScaffold(
       tab: AdminTab.beranda,
       title: 'Luminusa',
-      actions: [
-        _buildAccountMenu(context),
-      ],
+      actions: [_buildAccountMenu(context)],
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
@@ -45,16 +43,22 @@ class AdminHomeScreen extends StatelessWidget {
             icon: Icons.verified_user_outlined,
             title: 'Verifikasi pengajar',
             subtitle: 'Tinjau KTM dan referensi mahasiswa pengajar',
-            onTap: () =>
-                openAdminTab(context, AdminTab.verifikasi, current: AdminTab.beranda),
+            onTap: () => openAdminTab(
+              context,
+              AdminTab.verifikasi,
+              current: AdminTab.beranda,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppMenuTile(
             icon: Icons.groups_outlined,
             title: 'Daftar pengguna',
             subtitle: 'Lihat performa dan status akun semua pengguna',
-            onTap: () =>
-                openAdminTab(context, AdminTab.pengguna, current: AdminTab.beranda),
+            onTap: () => openAdminTab(
+              context,
+              AdminTab.pengguna,
+              current: AdminTab.beranda,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           if (!provider.isConfigured)

@@ -7,37 +7,38 @@ import '../models/app_failure.dart';
 import '../services/supabase_service.dart';
 
 /// Akses data layar Pengguna admin: daftar semua pengguna dan perubahan
-/// status akun (suspend, daftar hitam).
+/// status akun (suspend, blacklist).
 ///
-/// Bagian yang sudah terhubung ke server: membaca tabel `profiles`.
-/// Bagian yang menunggu kontrak backend dari Bima: kolom status akun, angka
-/// performa, dan fungsi untuk menyimpan status. Lihat [canModerate].
+/// Keduanya memanggil fungsi server di
+/// `supabase/006_admin_users_management.sql`. Fungsi itu baru ada setelah
+/// skrip tersebut dijalankan di Supabase; sebelum itu pemanggilan gagal
+/// dengan pesan [serverNotReadyMessage].
 class AdminUserRepository {
   AdminUserRepository({SupabaseClient? client}) : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
-  static const String profilesTable = 'profiles';
+
+  static const String listUsersRpc = 'admin_list_users';
+  static const String setUserStatusRpc = 'admin_set_user_status';
+
+  /// Kode PostgREST saat fungsi belum ada di server.
+  static const String _functionMissingCode = 'pgrst202';
+
+  /// Pesan saat skrip admin belum dijalankan di server.
+  static const String serverNotReadyMessage =
+      'Fitur pengguna belum tersedia di server. Skrip admin (006) perlu dijalankan lebih dulu.';
 
   SupabaseClient get _client =>
       _clientOverride ?? SupabaseService.instance.client;
 
-  /// `true` bila server sudah bisa menyimpan status akun (suspend dan daftar
-  /// hitam). Selama kolom dan fungsinya belum ada di server, nilainya `false`
-  /// dan [setAccountStatus] tidak mengirim apa pun.
-  bool get canModerate => false;
-
-  /// Daftar semua pengguna, terbaru lebih dulu.
+  /// Daftar semua pengguna beserta performanya, terbaru lebih dulu.
   Future<List<AdminUserSummary>> fetchUsers() async {
     try {
-      final rows = await _client
-          .from(profilesTable)
-          .select()
-          .order('created_at', ascending: false);
-      return (rows as List)
+      final rows = await _client.rpc(listUsersRpc) as List;
+      return rows
           .map(
-            (row) => AdminUserSummary.fromMap(
-              Map<String, dynamic>.from(row as Map),
-            ),
+            (row) =>
+                AdminUserSummary.fromMap(Map<String, dynamic>.from(row as Map)),
           )
           .where((user) => user.id.trim().isNotEmpty)
           .toList();
@@ -46,26 +47,56 @@ class AdminUserRepository {
     }
   }
 
-  /// Menyimpan status akun pengguna.
+  /// Mengubah status akun pengguna lewat fungsi `admin_set_user_status`.
   ///
-  /// Belum terhubung: menunggu kolom `account_status` dan fungsi admin di
-  /// server. Sampai itu ada, pemanggilan selalu gagal dengan pesan yang aman
-  /// ditampilkan dan tidak mengubah data apa pun.
+  /// [reason] boleh kosong; server menyimpannya sebagai alasan perubahan.
   Future<void> setAccountStatus({
     required String userId,
     required AccountStatus status,
+    String reason = '',
   }) async {
-    throw const AppFailure(
-      'Perubahan status akun belum tersedia. Pembaruan server masih disiapkan.',
-      code: 'moderation_unavailable',
-    );
+    final trimmedReason = reason.trim();
+    try {
+      await _client.rpc(
+        setUserStatusRpc,
+        params: {
+          'target_user_id': userId,
+          'new_status': status.dbValue,
+          // Parameter kosong tidak dikirim agar server memakai nilai bawaannya.
+          if (trimmedReason.isNotEmpty) 'reason': trimmedReason,
+        },
+      );
+    } catch (error) {
+      throw _failureFrom(error);
+    }
   }
 
   AppFailure _failureFrom(Object error) {
     if (error is AppFailure) return error;
+    if (error is PostgrestException) {
+      debugPrint('AdminUserRepository: ${error.message} (${error.code})');
+      final code = (error.code ?? '').toLowerCase();
+      if (code == _functionMissingCode) {
+        return const AppFailure(
+          serverNotReadyMessage,
+          code: 'admin_rpc_missing',
+        );
+      }
+      // Pesan dari fungsi server sudah berupa teks Indonesia yang aman
+      // ditampilkan, misalnya "Hanya admin yang boleh mengubah status akun."
+      if (code == 'p0001') {
+        return AppFailure(error.message, code: 'admin_rejected');
+      }
+      if (code == '42501') {
+        return const AppFailure(
+          'Akses ditolak. Halaman ini hanya untuk admin.',
+          code: 'forbidden',
+        );
+      }
+    }
     debugPrint('AdminUserRepository: error tak terduga ($error)');
     return const AppFailure(
-      'Daftar pengguna gagal dimuat. Periksa koneksi lalu coba lagi.',
+      'Permintaan ke server gagal. Periksa koneksi lalu coba lagi.',
       code: 'unexpected',
     );
   }

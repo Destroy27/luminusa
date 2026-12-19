@@ -1,12 +1,11 @@
 /// Status akun pengguna, disimpan di kolom `account_status` tabel `profiles`.
 ///
-/// Nilai `suspended` dan `blacklisted` baru bisa disimpan setelah server
-/// menyediakan kolom dan fungsinya (kontrak backend dari Bima). Selama itu,
-/// semua akun dibaca sebagai [AccountStatus.active].
+/// Nilai database mengikuti `supabase/006_admin_users_management.sql`
+/// (`aktif`, `suspend`, `blacklist`).
 enum AccountStatus {
-  active('active', 'Aktif'),
-  suspended('suspended', 'Ditangguhkan'),
-  blacklisted('blacklisted', 'Daftar hitam');
+  active('aktif', 'Aktif'),
+  suspended('suspend', 'Suspend'),
+  blacklisted('blacklist', 'Blacklist');
 
   const AccountStatus(this.dbValue, this.label);
 

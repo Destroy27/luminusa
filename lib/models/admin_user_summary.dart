@@ -4,92 +4,126 @@ import 'user_role.dart';
 
 /// Satu pengguna di layar Pengguna admin, lengkap dengan ringkasan performa.
 ///
-/// Data dasar (nama, email, peran, tanggal bergabung) berasal dari tabel
-/// `profiles`. Status akun dan angka performa adalah kolom usulan yang masih
-/// menunggu kontrak backend: `account_status`, `session_count`,
-/// `booking_count`, `rating_average`, dan `rating_count`. Bila kolom itu belum
-/// ada di server, status dibaca `active` dan angka performa bernilai `null`.
+/// Bentuk datanya mengikuti satu baris hasil fungsi `admin_list_users` di
+/// `supabase/006_admin_users_management.sql`.
 class AdminUserSummary {
   const AdminUserSummary({
     required this.id,
     required this.fullName,
     required this.email,
     required this.role,
-    required this.accountStatus,
+    this.accountStatus = AccountStatus.active,
+    this.phone,
+    this.photoUrl,
     this.isVerified = false,
+    this.statusReason,
+    this.statusChangedAt,
     this.joinedAt,
-    this.sessionCount,
-    this.bookingCount,
-    this.ratingAverage,
-    this.ratingCount,
+    this.totalBookingsAsParent = 0,
+    this.totalBookingsAsTeacher = 0,
+    this.completedBookingsAsTeacher = 0,
+    this.avgRatingAsTeacher,
+    this.reviewCountAsTeacher = 0,
+    this.reviewCountGivenAsParent = 0,
   });
 
   final String id;
   final String fullName;
   final String email;
   final UserRole role;
+  final String? phone;
+  final String? photoUrl;
 
-  /// Status akun: aktif, ditangguhkan, atau daftar hitam.
+  /// Status verifikasi pengajar.
+  final bool isVerified;
+
+  /// Status akun: aktif, suspend, atau blacklist.
   final AccountStatus accountStatus;
 
-  final bool isVerified;
+  /// Alasan admin terakhir kali mengubah status akun ini.
+  final String? statusReason;
+
+  /// Waktu status akun terakhir diubah admin.
+  final DateTime? statusChangedAt;
 
   /// Waktu akun dibuat.
   final DateTime? joinedAt;
 
-  /// Jumlah sesi yang sudah diselesaikan pengajar. `null` bila belum tersedia.
-  final int? sessionCount;
+  /// Jumlah pesanan yang dibuat sebagai orang tua.
+  final int totalBookingsAsParent;
 
-  /// Jumlah pesanan yang pernah dibuat (orang tua) atau diterima (pengajar).
-  final int? bookingCount;
+  /// Jumlah pesanan yang diterima sebagai pengajar.
+  final int totalBookingsAsTeacher;
 
-  /// Rata-rata ulasan pengajar, skala 1 sampai 5.
-  final double? ratingAverage;
+  /// Jumlah pesanan pengajar yang berstatus selesai.
+  final int completedBookingsAsTeacher;
 
-  /// Jumlah ulasan yang masuk dalam rata-rata.
-  final int? ratingCount;
+  /// Rata-rata rating pengajar, skala 1 sampai 5. `null` bila belum ada ulasan.
+  final double? avgRatingAsTeacher;
 
-  /// Membaca satu baris tabel `profiles` menjadi model. Nama kolom dibuat
-  /// toleran terhadap camelCase dan snake_case, sama seperti [UserProfile].
+  /// Jumlah ulasan yang diterima sebagai pengajar.
+  final int reviewCountAsTeacher;
+
+  /// Jumlah ulasan yang ditulis sebagai orang tua.
+  final int reviewCountGivenAsParent;
+
+  /// Membaca satu baris hasil `admin_list_users` menjadi model.
   factory AdminUserSummary.fromMap(Map<String, dynamic> map) {
-    final profile = UserProfile.fromMap(map);
+    final profile = UserProfile.fromMap({
+      ...map,
+      // Fungsi admin menamai kolom tanggal `joined_at`.
+      'created_at': map['created_at'] ?? map['joined_at'],
+    });
 
     return AdminUserSummary(
       id: profile.id,
       fullName: profile.fullName,
       email: profile.email,
       role: profile.role,
+      phone: profile.phone,
+      photoUrl: profile.photoUrl,
       isVerified: profile.isVerified,
       joinedAt: profile.createdAt,
-      accountStatus: AccountStatus.fromDbValue(
-        map['account_status'] ?? map['accountStatus'],
-      ),
-      sessionCount: _nullableInt(
-        map['session_count'] ?? map['sessionCount'],
-      ),
-      bookingCount: _nullableInt(
-        map['booking_count'] ?? map['bookingCount'],
-      ),
-      ratingAverage: _nullableDouble(
-        map['rating_average'] ?? map['ratingAverage'] ?? map['rating'],
-      ),
-      ratingCount: _nullableInt(map['rating_count'] ?? map['ratingCount']),
+      accountStatus: AccountStatus.fromDbValue(map['account_status']),
+      statusReason: _nullableString(map['status_reason']),
+      statusChangedAt: _parseDate(map['status_changed_at']),
+      totalBookingsAsParent: _int(map['total_bookings_as_parent']),
+      totalBookingsAsTeacher: _int(map['total_bookings_as_teacher']),
+      completedBookingsAsTeacher: _int(map['completed_bookings_as_teacher']),
+      avgRatingAsTeacher: _nullableDouble(map['avg_rating_as_teacher']),
+      reviewCountAsTeacher: _int(map['review_count_as_teacher']),
+      reviewCountGivenAsParent: _int(map['review_count_given_as_parent']),
     );
   }
 
-  AdminUserSummary copyWith({AccountStatus? accountStatus}) {
+  /// [clearStatusReason] menghapus alasan lama, misalnya saat akun diaktifkan
+  /// kembali tanpa alasan baru.
+  AdminUserSummary copyWith({
+    AccountStatus? accountStatus,
+    String? statusReason,
+    DateTime? statusChangedAt,
+    bool clearStatusReason = false,
+  }) {
     return AdminUserSummary(
       id: id,
       fullName: fullName,
       email: email,
       role: role,
+      phone: phone,
+      photoUrl: photoUrl,
       isVerified: isVerified,
-      joinedAt: joinedAt,
-      sessionCount: sessionCount,
-      bookingCount: bookingCount,
-      ratingAverage: ratingAverage,
-      ratingCount: ratingCount,
       accountStatus: accountStatus ?? this.accountStatus,
+      statusReason: clearStatusReason
+          ? null
+          : (statusReason ?? this.statusReason),
+      statusChangedAt: statusChangedAt ?? this.statusChangedAt,
+      joinedAt: joinedAt,
+      totalBookingsAsParent: totalBookingsAsParent,
+      totalBookingsAsTeacher: totalBookingsAsTeacher,
+      completedBookingsAsTeacher: completedBookingsAsTeacher,
+      avgRatingAsTeacher: avgRatingAsTeacher,
+      reviewCountAsTeacher: reviewCountAsTeacher,
+      reviewCountGivenAsParent: reviewCountGivenAsParent,
     );
   }
 
@@ -102,7 +136,7 @@ class AdminUserSummary {
 
   /// Rata-rata rating dengan koma desimal, misalnya "4,8".
   String? get ratingLabel {
-    final rating = ratingAverage;
+    final rating = avgRatingAsTeacher;
     if (rating == null) return null;
     return rating.toStringAsFixed(1).replaceFirst('.', ',');
   }
@@ -122,16 +156,25 @@ class AdminUserSummary {
     'Des',
   ];
 
-  static int? _nullableInt(Object? value) {
-    if (value == null) return null;
+  static int _int(Object? value) {
     if (value is int) return value;
     if (value is num) return value.toInt();
-    return int.tryParse(value.toString());
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 
   static double? _nullableDouble(Object? value) {
     if (value == null) return null;
     if (value is num) return value.toDouble();
     return double.tryParse(value.toString());
+  }
+
+  static String? _nullableString(Object? value) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? null : text;
+  }
+
+  static DateTime? _parseDate(Object? value) {
+    if (value == null) return null;
+    return DateTime.tryParse(value.toString());
   }
 }
