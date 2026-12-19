@@ -137,6 +137,8 @@ void main() {
   testWidgets('menu guru membuka form T22 dengan ID guru aktif', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final provider = AuthProvider(
       repository: _FakeAuthRepository(
         const UserProfile(
@@ -160,6 +162,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Isi laporan sesi'));
     await tester.tap(find.text('Isi laporan sesi'));
     await tester.pumpAndSettle();
 

@@ -19,6 +19,8 @@ void main() {
   testWidgets('menu pengajar membuka kelola latihan untuk akun aktif', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final authProvider = AuthProvider(
       repository: _FakeAuthRepository(
         const UserProfile(
@@ -57,11 +59,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Kelola latihan'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('Kelola latihan'));
     await tester.tap(find.text('Kelola latihan'));
     await tester.pumpAndSettle();
 

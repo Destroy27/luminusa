@@ -74,6 +74,8 @@ void main() {
   testWidgets('menu ulasan di dashboard membuka ulasan akun pengajar aktif', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final authProvider = AuthProvider(
       repository: _FakeAuthRepository(
         const UserProfile(
@@ -100,11 +102,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Segera'), findsNothing);
-    await tester.scrollUntilVisible(
-      find.text('Ulasan orang tua'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('Ulasan orang tua'));
     await tester.tap(find.text('Ulasan orang tua'));
     await tester.pumpAndSettle();
 

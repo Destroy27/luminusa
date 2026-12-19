@@ -55,6 +55,11 @@ class AppRouter {
           builder: (context) => ProfileScreen(
             asAdminTab:
                 context.read<AuthProvider>().profile?.role == UserRole.admin,
+            asTeacherTab:
+                context.read<AuthProvider>().profile?.role ==
+                    UserRole.pengajar &&
+                settings.arguments is bool &&
+                settings.arguments as bool == false,
             showAppBar:
                 settings.arguments is! bool || settings.arguments as bool,
           ),
