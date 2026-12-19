@@ -41,10 +41,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Secrets: jangan pernah commit file .env
+# Secrets: jangan pernah commit file konfigurasi lokal
 .env
 .env.*
 !.env.example
+config.env
 
 # Widget Preview (Flutter 3.35+)
 .widget_preview/

@@ -6,7 +6,7 @@ import 'services/supabase_service.dart';
 
 /// Titik masuk aplikasi Luminusa.
 ///
-/// Urutannya: baca konfigurasi `.env`, sambungkan Supabase, lalu jalankan UI.
+/// Urutannya: baca konfigurasi `config.env`, sambungkan Supabase, lalu jalankan UI.
 /// Bila kunci Supabase belum diisi, aplikasi tetap terbuka dan menampilkan
 /// petunjuk, bukan layar error atau crash.
 Future<void> main() async {

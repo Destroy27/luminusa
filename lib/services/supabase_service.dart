@@ -31,8 +31,7 @@ class SupabaseService {
     final client = _client;
     if (client == null) {
       throw AppFailure(
-        _initError ??
-            'Supabase belum tersambung. Periksa konfigurasi .env lalu coba lagi.',
+        _initError ?? 'Supabase belum tersambung. Periksa konfigurasi .env lalu coba lagi.',
         code: 'supabase_not_configured',
       );
     }
@@ -63,8 +62,9 @@ class SupabaseService {
       return true;
     } catch (error) {
       debugPrint('SupabaseService: gagal inisialisasi ($error)');
-      _initError = 'Supabase gagal tersambung. Periksa SUPABASE_URL dan '
-          'SUPABASE_ANON_KEY di file .env, lalu jalankan ulang aplikasi.';
+      _initError =
+          'Supabase gagal tersambung. Periksa SUPABASE_URL dan '
+          'SUPABASE_ANON_KEY di file config.env, lalu jalankan ulang aplikasi.';
       return false;
     }
   }

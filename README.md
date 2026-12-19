@@ -158,15 +158,15 @@ cd luminusa
 flutter pub get
 
 # 3. Salin contoh konfigurasi, lalu isi dengan nilai milikmu sendiri
-cp .env.example .env
+cp .env.example config.env
 
 # 4. Jalankan aplikasi
 flutter run
 ```
 
-### Konfigurasi `.env`
+### Konfigurasi `config.env`
 
-Isi `.env` dengan URL dan anon key proyek Supabase milikmu (jangan pernah di-commit):
+Isi `config.env` dengan URL dan anon key proyek Supabase milikmu (jangan pernah di-commit):
 
 ```
 SUPABASE_URL=isi_url_supabase_kamu
@@ -231,7 +231,7 @@ Alat AI yang digunakan: [Cursor / Antigravity / Copilot / Claude / ChatGPT / Gem
 
 ## Keamanan
 
-- API key, token, dan password **tidak** disimpan di repository. Gunakan `.env` (sudah masuk `.gitignore`).
+- API key, token, dan password **tidak** disimpan di repository. Gunakan `config.env` (sudah masuk `.gitignore`).
 - Hanya `anon key` Supabase yang dipakai di sisi aplikasi, dan akses data dibatasi dengan Row Level Security.
 - `docs/ai-log/` tidak boleh memuat kunci rahasia apa pun.
 

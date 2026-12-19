@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-/// Konfigurasi publik aplikasi dari file `.env`.
+/// Konfigurasi publik aplikasi dari file `config.env`.
 ///
 /// Hanya berisi alamat proyek Supabase dan anon key. Anon key memang aman
 /// dipasang di aplikasi karena akses data dibatasi Row Level Security; jangan
@@ -22,7 +22,7 @@ class AppConfig {
   final String supabaseUrl;
   final String supabaseAnonKey;
 
-  /// `true` bila file `.env` berhasil dibaca dari aset aplikasi.
+  /// `true` bila file `config.env` berhasil dibaca dari aset aplikasi.
   final bool envFileLoaded;
 
   /// `true` bila URL dan anon key terisi serta bentuknya masuk akal.
@@ -38,10 +38,10 @@ class AppConfig {
   /// Pesan bantuan yang tampil di layar bila kunci belum diisi.
   String get setupHint {
     if (!envFileLoaded) {
-      return 'File .env belum terbaca. Salin .env.example menjadi .env, '
+      return 'File config.env belum terbaca. Salin .env.example menjadi config.env, '
           'lalu jalankan ulang aplikasi.';
     }
-    return 'Kunci Supabase belum diisi. Buka file .env lalu isi $supabaseUrlKey '
+    return 'Kunci Supabase belum diisi. Buka file config.env lalu isi $supabaseUrlKey '
         'dan $supabaseAnonKeyKey milik proyek Supabase, kemudian jalankan '
         'ulang aplikasi.';
   }
@@ -50,17 +50,17 @@ class AppConfig {
     return value.trim().toLowerCase().startsWith(placeholderPrefix);
   }
 
-  /// Membaca `.env` dari aset aplikasi, dengan cadangan `--dart-define`.
+  /// Membaca `config.env` dari aset aplikasi, dengan cadangan `--dart-define`.
   ///
   /// Tidak pernah melempar error: bila file belum ada (misalnya di mesin baru),
   /// aplikasi tetap terbuka dan menampilkan petunjuk pengisian kunci.
   static Future<AppConfig> load() async {
     var loaded = false;
     try {
-      await dotenv.load(fileName: '.env');
+      await dotenv.load(fileName: 'config.env');
       loaded = true;
     } catch (error) {
-      debugPrint('AppConfig: file .env belum tersedia ($error)');
+      debugPrint('AppConfig: file config.env belum tersedia ($error)');
     }
 
     // Cadangan untuk build CI tanpa file .env: --dart-define=SUPABASE_URL=...

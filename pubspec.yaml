@@ -36,10 +36,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # File .env wajib ada saat build (salin dari .env.example).
+  # File config.env wajib ada saat build (salin dari .env.example).
   # File ini diabaikan git, jadi kunci tidak ikut ter-commit.
   assets:
-    - .env
+    - config.env
 
   # Font Plus Jakarta Sans (lisensi OFL, lihat assets/fonts/OFL.txt).
   # Disertakan langsung agar tampil di HP tanpa internet dan di flutter test.
