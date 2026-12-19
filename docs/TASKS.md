@@ -72,7 +72,7 @@ Status awal semua task: **Belum**. Perbarui kolom status saat mengerjakan (Belum
 | ID | Deskripsi | PJ | Kriteria uji di HP | Dependensi | Status |
 | --- | --- | --- | --- | --- | --- |
 | T21 | Model `Report` dan `ReportRepository` | Anggota 4 | Laporan uji tersimpan dan terbaca dari Supabase | T02, T04 | Proses |
-| T22 | Screen Isi Laporan (materi, tingkat pemahaman, catatan) dengan **draf lokal** agar isian tidak hilang saat keluar | Anggota 4 | Draf tetap ada setelah aplikasi ditutup; laporan terkirim saat disimpan | T21, T19 | Belum |
+| T22 | Screen Isi Laporan (materi, tingkat pemahaman, catatan) dengan **draf lokal** agar isian tidak hilang saat keluar | Anggota 4 | Draf tetap ada setelah aplikasi ditutup; laporan terkirim saat disimpan | T21, T19 | Proses |
 | T23 | Screen Daftar dan Detail Laporan untuk orang tua | Anggota 4 | Laporan dari pengajar tampil berurutan per tanggal | T21 | Belum |
 | T24 | Model `Question`, `QuestionRepository`, dan isi awal soal (per mapel) | Anggota 4 | Soal tampil per mapel dari database | T02, T04 | Belum |
 | T25 | Screen Bank Soal dan Latihan Singkat (pilih mapel, jawab, lihat skor) | Anggota 4 | Skor akhir muncul dan sesuai jawaban | T24, T03 | Belum |

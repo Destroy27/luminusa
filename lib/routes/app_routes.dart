@@ -13,6 +13,7 @@ class AppRoutes {
   static const String teacherSearch = '/teachers/search';
   static const String parentBookings = '/bookings/parent';
   static const String teacherBookings = '/bookings/teacher';
+  static const String teacherReportForm = '/reports/teacher/create';
   static const String parentReports = '/reports/parent';
   static const String practice = '/practice';
 }

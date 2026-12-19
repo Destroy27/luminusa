@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Laporan perkembangan belajar untuk satu sesi yang selesai.
 ///
 /// Model ini tidak bergantung pada Supabase. Pemetaan kolom database dilakukan
@@ -17,6 +19,7 @@ class Report {
     if (bookingId.trim().isEmpty) {
       throw ArgumentError.value(bookingId, 'bookingId', 'Tidak boleh kosong.');
     }
+
     if (parentId.trim().isEmpty) {
       throw ArgumentError.value(parentId, 'parentId', 'Tidak boleh kosong.');
     }
@@ -97,4 +100,47 @@ class Report {
     }
     throw FormatException('Kolom laporan "$key" bukan tanggal yang valid.');
   }
+}
+
+/// Isian lokal laporan yang belum dikirim ke Supabase.
+class ReportDraft {
+  const ReportDraft({
+    this.material = '',
+    this.understandingLevel = 3,
+    this.notes = '',
+  });
+
+  final String material;
+  final int understandingLevel;
+  final String notes;
+
+  factory ReportDraft.fromJson(String source) {
+    final decoded = jsonDecode(source);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Format draf laporan tidak valid.');
+    }
+
+    final material = decoded['material'];
+    final understandingLevel = decoded['understanding_level'];
+    final notes = decoded['notes'];
+    if (material is! String ||
+        understandingLevel is! int ||
+        understandingLevel < 1 ||
+        understandingLevel > 5 ||
+        (notes != null && notes is! String)) {
+      throw const FormatException('Isi draf laporan tidak valid.');
+    }
+
+    return ReportDraft(
+      material: material,
+      understandingLevel: understandingLevel,
+      notes: notes is String ? notes : '',
+    );
+  }
+
+  String toJson() => jsonEncode(<String, Object>{
+    'material': material,
+    'understanding_level': understandingLevel,
+    'notes': notes,
+  });
 }

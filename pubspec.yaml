@@ -20,6 +20,8 @@ dependencies:
   # Backend: Auth, PostgreSQL, Storage.
   supabase_flutter: ^2.18.5
 
+  shared_preferences: ^2.5.6
+
   # Konfigurasi publik dari file .env (URL + anon key Supabase).
   flutter_dotenv: ^6.0.2
   image_picker: ^1.2.4
