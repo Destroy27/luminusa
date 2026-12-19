@@ -79,14 +79,37 @@ create table if not exists public.bookings (
   teacher_id uuid not null references public.profiles (id) on delete cascade,
   subject text not null,
   scheduled_at timestamptz not null,
+  end_at timestamptz not null,
   notes text,
   status text not null default 'menunggu'
     check (status in ('menunggu', 'diterima', 'ditolak', 'selesai', 'batal')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint bookings_distinct_participants check (parent_id <> teacher_id),
+  constraint bookings_valid_time_range check (end_at > scheduled_at),
   constraint bookings_id_participants_unique unique (id, parent_id, teacher_id)
 );
+
+-- Penyelarasan idempoten untuk database lama yang dibuat sebelum kolom end_at ada.
+alter table public.bookings
+  add column if not exists end_at timestamptz;
+update public.bookings
+  set end_at = scheduled_at + interval '60 minutes'
+  where end_at is null;
+alter table public.bookings
+  alter column end_at set not null;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conname = 'bookings_valid_time_range'
+      and conrelid = 'public.bookings'::regclass
+  ) then
+    alter table public.bookings
+      add constraint bookings_valid_time_range check (end_at > scheduled_at);
+  end if;
+end $$;
 
 create index if not exists bookings_parent_schedule_idx
   on public.bookings (parent_id, scheduled_at desc);

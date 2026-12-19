@@ -121,6 +121,14 @@ void main() {
     expect(find.byType(TeacherDetailScreen), findsOneWidget);
     expect(find.text('Detail pengajar'), findsOneWidget);
     expect(find.text('Sabar mendampingi belajar.'), findsOneWidget);
+
+    await tester.tap(find.text('Pesan sesi'));
+    await tester.pump();
+
+    expect(
+      find.text('Masuk sebagai orang tua untuk memesan sesi.'),
+      findsOneWidget,
+    );
   });
 
   test(
