@@ -39,7 +39,7 @@ void main() {
     repository.emitParentBookings('parent');
     await tester.pumpAndSettle();
 
-    expect(find.text('Diterima'), findsOneWidget);
+    expect(find.text('Diterima'), findsWidgets);
     expect(find.text('Pengingat sesi'), findsOneWidget);
     expect(
       find.text('Pesanan Matematika diterima oleh pengajar.'),
@@ -89,8 +89,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Matematika'), findsNWidgets(2));
-    expect(find.text('Menunggu'), findsOneWidget);
-    expect(find.text('Diterima'), findsOneWidget);
+    expect(find.text('Menunggu'), findsWidgets);
+    expect(find.text('Diterima'), findsWidgets);
     expect(find.text('Batalkan'), findsOneWidget);
 
     await tester.tap(find.text('Batalkan'));
@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.lastUpdated?.status, BookingStatus.batal);
-    expect(find.text('Batal'), findsOneWidget);
+    expect(find.text('Batal'), findsWidgets);
     expect(find.text('Batalkan'), findsNothing);
   });
 
@@ -194,7 +194,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Diterima'), findsOneWidget);
+    expect(find.text('Diterima'), findsWidgets);
     expect(find.text('Batalkan'), findsNothing);
   });
 

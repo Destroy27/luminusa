@@ -52,9 +52,9 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TeacherSearchProvider>();
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cari pengajar')),
       body: SafeArea(
         child: Column(
           children: [
@@ -91,6 +91,51 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    width: double.infinity,
+                    height: 104,
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF4A7BFF), Color(0xFFA855F7)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Temukan pengajar terbaik',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Sesuaikan mapel, jadwal, dan lokasi',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.school_outlined,
+                          color: Colors.white,
+                          size: 34,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       Expanded(
@@ -120,26 +165,63 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
                         ),
                     ],
                   ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Urutkan terdekat'),
-                    subtitle: const Text('Gunakan lokasi perangkat'),
-                    value: provider.sortNearestFirst,
-                    onChanged: provider.isLoading
-                        ? null
-                        : (value) {
-                            provider.setSubject(_subjectController.text);
-                            provider.search(nearestFirst: value);
-                          },
-                  ),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: provider.isLoading
+                  const SizedBox(height: AppSpacing.xs),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilterChip(
+                      label: const Text('Terdekat'),
+                      avatar: const Icon(Icons.near_me_outlined, size: 16),
+                      selected: provider.sortNearestFirst,
+                      onSelected: provider.isLoading
                           ? null
-                          : () => _search(provider),
-                      icon: const Icon(Icons.search),
-                      label: const Text('Cari pengajar'),
+                          : (value) {
+                              provider.setSubject(_subjectController.text);
+                              provider.search(nearestFirst: value);
+                            },
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _SubjectCategory(
+                          label: 'Matematika',
+                          icon: Icons.calculate_outlined,
+                          color: const Color(0xFFEDE9FE),
+                          iconColor: const Color(0xFF7C3AED),
+                          selected: _subjectController.text == 'Matematika',
+                          onTap: () => _selectSubject(provider, 'Matematika'),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        _SubjectCategory(
+                          label: 'Bahasa Inggris',
+                          icon: Icons.language_outlined,
+                          color: const Color(0xFFFFE4E6),
+                          iconColor: const Color(0xFFE11D48),
+                          selected: _subjectController.text == 'Bahasa Inggris',
+                          onTap: () =>
+                              _selectSubject(provider, 'Bahasa Inggris'),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        _SubjectCategory(
+                          label: 'IPA',
+                          icon: Icons.science_outlined,
+                          color: const Color(0xFFDBEAFE),
+                          iconColor: const Color(0xFF2563EB),
+                          selected: _subjectController.text == 'IPA',
+                          onTap: () => _selectSubject(provider, 'IPA'),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        _SubjectCategory(
+                          label: 'Calistung',
+                          icon: Icons.menu_book_outlined,
+                          color: const Color(0xFFFFEDD5),
+                          iconColor: const Color(0xFFEA580C),
+                          selected: _subjectController.text == 'Calistung',
+                          onTap: () => _selectSubject(provider, 'Calistung'),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -186,6 +268,13 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
     provider.search();
   }
 
+  void _selectSubject(TeacherSearchProvider provider, String subject) {
+    _subjectController.text = subject;
+    provider.setSubject(subject);
+    provider.search();
+    setState(() {});
+  }
+
   Future<void> _chooseSchedule(TeacherSearchProvider provider) async {
     final now = DateTime.now();
     final current = provider.availableAt ?? now;
@@ -217,6 +306,64 @@ class _TeacherSearchViewState extends State<_TeacherSearchView> {
     final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
     return '$day/$month/${local.year} $hour:$minute';
+  }
+}
+
+class _SubjectCategory extends StatelessWidget {
+  const _SubjectCategory({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.iconColor,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final Color iconColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      child: SizedBox(
+        width: 76,
+        height: 48,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: selected
+                    ? Border.all(color: iconColor, width: 2)
+                    : null,
+              ),
+              child: Icon(icon, color: iconColor, size: 16),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: selected ? iconColor : AppColors.textPrimary,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

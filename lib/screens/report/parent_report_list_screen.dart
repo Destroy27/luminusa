@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../models/report.dart';
 import '../../providers/report_provider.dart';
 import '../../repositories/report_repository.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_card.dart';
 
@@ -50,7 +51,7 @@ class _ParentReportListScreenState extends State<ParentReportListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Laporan belajar')),
+      backgroundColor: AppColors.background,
       body: _provider.isLoading && _provider.reports.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : _provider.errorMessage != null && _provider.reports.isEmpty
@@ -101,27 +102,97 @@ class _ParentReportListScreenState extends State<ParentReportListScreen> {
   }
 
   Widget _buildReports() {
-    return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: _provider.reports.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        final report = _provider.reports[index];
-        return AppCard(
-          padding: EdgeInsets.zero,
-          onTap: () => _openReport(report),
-          child: ListTile(
-            leading: const CircleAvatar(child: Icon(Icons.menu_book_outlined)),
-            title: Text(report.material),
-            subtitle: Text(
-              '${_formatDate(report.createdAt)}\n'
-              'Tingkat pemahaman: ${report.understandingLevel} dari 5',
+    final latest = _provider.reports.first;
+    return RefreshIndicator(
+      onRefresh: _provider.loadReports,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        itemCount: _provider.reports.length + 1,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return _ReportHeader(
+              reportCount: _provider.reports.length,
+              latestDate: _formatDate(latest.createdAt),
+            );
+          }
+
+          final report = _provider.reports[index - 1];
+          return AppCard(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            onTap: () => _openReport(report),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.infoSurface,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  ),
+                  child: const Icon(
+                    Icons.menu_book_outlined,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        report.material,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _formatDate(report.createdAt),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: report.understandingLevel / 5,
+                                minHeight: 7,
+                                backgroundColor: AppColors.cardBorder,
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  AppColors.primaryLight,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            '${report.understandingLevel}/5',
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: AppColors.primaryDark,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+              ],
             ),
-            isThreeLine: true,
-            trailing: const Icon(Icons.chevron_right),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -129,6 +200,64 @@ class _ParentReportListScreenState extends State<ParentReportListScreen> {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ParentReportDetailScreen(report: report),
+      ),
+    );
+  }
+}
+
+class _ReportHeader extends StatelessWidget {
+  const _ReportHeader({required this.reportCount, required this.latestDate});
+
+  final int reportCount;
+  final String latestDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        gradient: const LinearGradient(
+          colors: [AppColors.brandBlue, AppColors.brandPurple],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Laporan',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$reportCount laporan · terakhir $latestDate',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.88),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.assessment_outlined, color: Colors.white),
+          ),
+        ],
       ),
     );
   }
@@ -142,10 +271,28 @@ class ParentReportDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail laporan')),
+      backgroundColor: AppColors.background,
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              gradient: const LinearGradient(
+                colors: [AppColors.brandBlue, AppColors.brandPurple],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Text(
+              'Detail laporan',
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

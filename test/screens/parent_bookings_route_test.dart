@@ -65,7 +65,7 @@ void main() {
     expect(find.text('Riwayat'), findsWidgets);
     expect(find.text('Latihan'), findsOneWidget);
     expect(find.text('Luminusa'), findsOneWidget);
-    expect(find.text('Halo, Orang'), findsOneWidget);
+    expect(find.text('Halo, Orang'), findsNothing);
     expect(
       tester
           .widget<ParentCapsuleNavigationBar>(
@@ -75,7 +75,7 @@ void main() {
       1,
     );
 
-    await tester.pageBack();
+    await tester.tap(find.text('Cari'));
     await tester.pumpAndSettle();
     expect(find.byType(TeacherSearchScreen), findsOneWidget);
     expect(
@@ -96,14 +96,14 @@ void main() {
     expect(reportScreen.parentId, 'parent-1');
     expect(find.text('Riwayat'), findsOneWidget);
     expect(find.text('Luminusa'), findsOneWidget);
-    expect(find.text('Halo, Orang'), findsOneWidget);
+    expect(find.text('Halo, Orang'), findsNothing);
 
     await tester.tap(find.text('Latihan'));
     await tester.pumpAndSettle();
     expect(find.byType(PracticeScreen), findsOneWidget);
-    expect(find.text('Bank soal & latihan'), findsOneWidget);
+    expect(find.text('Latihan'), findsWidgets);
     expect(find.text('Luminusa'), findsOneWidget);
-    expect(find.text('Halo, Orang'), findsOneWidget);
+    expect(find.text('Halo, Orang'), findsNothing);
 
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();

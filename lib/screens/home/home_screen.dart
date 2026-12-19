@@ -51,11 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Luminusa'),
-        actions: [
-          _buildAccountMenu(
-            onProfile: () => Navigator.of(context).pushNamed(AppRoutes.profile),
-          ),
-        ],
+        actions: [_buildAccountMenu()],
       ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -112,15 +108,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ? null
           : AppBar(
               title: const Text('Luminusa'),
-              actions: [
-                _buildAccountMenu(
-                  onProfile: () => _selectParentDestination(4, profile.id),
-                ),
-              ],
+              actions: [_buildAccountMenu()],
             ),
       body: Column(
         children: [
-          if (_selectedIndex < 4)
+          if (_selectedIndex < 4 &&
+              _selectedIndex != 1 &&
+              _selectedIndex != 2 &&
+              _selectedIndex != 3)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
@@ -152,35 +147,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildAccountMenu({required VoidCallback onProfile}) {
-    return PopupMenuButton<String>(
-      tooltip: 'Menu akun',
-      icon: const Icon(Icons.account_circle_outlined),
-      onSelected: (value) {
-        if (value == 'profile') {
-          onProfile();
-        } else if (value == 'signout') {
-          _confirmSignOut(context);
-        }
-      },
-      itemBuilder: (context) => const [
-        PopupMenuItem(
-          value: 'profile',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.person_outline),
-            title: Text('Profil saya'),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'signout',
-          child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.logout),
-            title: Text('Keluar'),
-          ),
-        ),
-      ],
+  Widget _buildAccountMenu() {
+    return IconButton(
+      tooltip: 'Keluar',
+      onPressed: () => _confirmSignOut(context),
+      icon: const Icon(Icons.logout),
     );
   }
 
@@ -572,14 +543,42 @@ class _GreetingCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isPengajar = profile.role == UserRole.pengajar;
 
+    if (compact) {
+      return Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Halo, ${profile.firstName}',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            _Pill(label: profile.role.label, icon: Icons.badge_outlined),
+          ],
+        ),
+      );
+    }
+
     return Container(
-      padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         gradient: const LinearGradient(
-          colors: [AppColors.navyDark, AppColors.navy, AppColors.navyLight],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          colors: [Color(0xFF4A7BFF), Color(0xFFA855F7)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
       ),
       child: Column(
