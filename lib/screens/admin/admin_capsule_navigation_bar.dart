@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Navigasi bawah kapsul untuk layar admin: Beranda, Verifikasi, Profil.
+import 'admin_scaffold.dart';
+
+/// Navigasi bawah kapsul untuk layar admin: Beranda, Verifikasi, Pengguna,
+/// Profil.
 ///
 /// Bentuk, ukuran, dan warnanya sama dengan kapsul akun orang tua di
 /// `home_screen.dart`. Sementara berupa salinan lokal karena kapsul bersama di
@@ -8,12 +11,12 @@ import 'package:flutter/material.dart';
 class AdminCapsuleNavigationBar extends StatelessWidget {
   const AdminCapsuleNavigationBar({
     super.key,
-    required this.selectedIndex,
-    required this.onDestinationSelected,
+    required this.selected,
+    required this.onTabSelected,
   });
 
-  final int selectedIndex;
-  final ValueChanged<int> onDestinationSelected;
+  final AdminTab selected;
+  final ValueChanged<AdminTab> onTabSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -37,12 +40,12 @@ class AdminCapsuleNavigationBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            for (var index = 0; index < _destinations.length; index++)
+            for (final tab in AdminTab.values)
               Expanded(
                 child: _CapsuleNavigationItem(
-                  destination: _destinations[index],
-                  selected: selectedIndex == index,
-                  onTap: () => onDestinationSelected(index),
+                  tab: tab,
+                  selected: selected == tab,
+                  onTap: () => onTabSelected(tab),
                 ),
               ),
           ],
@@ -54,12 +57,12 @@ class AdminCapsuleNavigationBar extends StatelessWidget {
 
 class _CapsuleNavigationItem extends StatelessWidget {
   const _CapsuleNavigationItem({
-    required this.destination,
+    required this.tab,
     required this.selected,
     required this.onTap,
   });
 
-  final _CapsuleDestination destination;
+  final AdminTab tab;
   final bool selected;
   final VoidCallback onTap;
 
@@ -71,11 +74,11 @@ class _CapsuleNavigationItem extends StatelessWidget {
         : theme.colorScheme.onSurfaceVariant;
 
     return Tooltip(
-      message: destination.tooltip,
+      message: tab.tooltip,
       child: Semantics(
         button: true,
         selected: selected,
-        label: destination.tooltip,
+        label: tab.tooltip,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(999),
@@ -91,10 +94,10 @@ class _CapsuleNavigationItem extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(destination.icon, size: 20, color: foreground),
+                Icon(tab.icon, size: 20, color: foreground),
                 const SizedBox(height: 3),
                 Text(
-                  destination.label,
+                  tab.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -111,33 +114,3 @@ class _CapsuleNavigationItem extends StatelessWidget {
     );
   }
 }
-
-class _CapsuleDestination {
-  const _CapsuleDestination({
-    required this.label,
-    required this.tooltip,
-    required this.icon,
-  });
-
-  final String label;
-  final String tooltip;
-  final IconData icon;
-}
-
-const List<_CapsuleDestination> _destinations = [
-  _CapsuleDestination(
-    label: 'Beranda',
-    tooltip: 'Beranda',
-    icon: Icons.home_outlined,
-  ),
-  _CapsuleDestination(
-    label: 'Verifikasi',
-    tooltip: 'Verifikasi Pengajar',
-    icon: Icons.verified_user_outlined,
-  ),
-  _CapsuleDestination(
-    label: 'Profil',
-    tooltip: 'Profil Saya',
-    icon: Icons.person_outline,
-  ),
-];
