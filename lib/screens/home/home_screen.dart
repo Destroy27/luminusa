@@ -76,7 +76,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     entry.route!,
                     arguments:
                         entry.route == AppRoutes.parentBookings ||
-                            entry.route == AppRoutes.teacherBookings
+                            entry.route == AppRoutes.teacherBookings ||
+                            entry.route == AppRoutes.teacherReportForm
                         ? profile.id
                         : null,
                   );
@@ -233,7 +234,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await navigator.pushNamed(
       destination.route,
-      arguments: destination.route == AppRoutes.parentBookings
+      arguments:
+          destination.route == AppRoutes.parentBookings ||
+              destination.route == AppRoutes.parentReports
           ? parentId
           : null,
     );
@@ -288,7 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.edit_note_outlined,
             title: 'Isi laporan sesi',
             subtitle: 'Catat perkembangan belajar anak',
-            taskId: 'T22',
+            route: AppRoutes.teacherReportForm,
           ),
           _MenuEntry(
             icon: Icons.star_outline,

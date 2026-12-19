@@ -54,10 +54,7 @@ class BookingRepository {
     try {
       final row = await _client
           .from(bookingsTable)
-          .update(<String, dynamic>{
-            'status': status.value,
-            'updated_at': DateTime.now().toUtc().toIso8601String(),
-          })
+          .update(<String, dynamic>{'status': status.value})
           .eq('id', bookingId)
           .select()
           .maybeSingle();
