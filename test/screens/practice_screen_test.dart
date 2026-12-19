@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luminusa/models/question.dart';
 import 'package:luminusa/repositories/question_repository.dart';
+import 'package:luminusa/routes/app_routes.dart';
 import 'package:luminusa/screens/practice/practice_screen.dart';
 
 void main() {
@@ -86,6 +87,46 @@ void main() {
       find.text('Belum ada soal yang tersedia. Coba lagi nanti.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('parent dapat membuka daftar latihan dari pengajar', (
+    tester,
+  ) async {
+    String? openedRoute;
+    Object? openedArguments;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PracticeScreen(
+          parentId: 'parent-1',
+          questionRepository: _MemoryQuestionRepository([
+            _question(
+              id: 'question-1',
+              subject: 'Matematika',
+              prompt: '2 + 2?',
+              options: ['3', '4'],
+              correctOptionIndex: 1,
+            ),
+          ]),
+        ),
+        onGenerateRoute: (settings) {
+          openedRoute = settings.name;
+          openedArguments = settings.arguments;
+          return MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(
+              body: Center(child: Text('Daftar latihan pengajar')),
+            ),
+          );
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Latihan dari pengajar'));
+    await tester.pumpAndSettle();
+
+    expect(openedRoute, AppRoutes.parentPracticeAssignments);
+    expect(openedArguments, 'parent-1');
+    expect(find.text('Daftar latihan pengajar'), findsOneWidget);
   });
 }
 

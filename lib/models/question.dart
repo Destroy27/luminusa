@@ -7,6 +7,8 @@ class Question {
     required List<String> options,
     required this.correctOptionIndex,
     this.explanation,
+    this.teacherId,
+    this.isPublished = false,
   }) : options = List<String>.unmodifiable(options) {
     if (id.trim().isEmpty) {
       throw ArgumentError.value(id, 'id', 'Tidak boleh kosong.');
@@ -45,6 +47,8 @@ class Question {
   final List<String> options;
   final int correctOptionIndex;
   final String? explanation;
+  final String? teacherId;
+  final bool isPublished;
 
   factory Question.fromMap(Map<String, dynamic> map) {
     final rawOptions = map['options'];
@@ -60,6 +64,8 @@ class Question {
       options: rawOptions.map((option) => option as String).toList(),
       correctOptionIndex: _requiredInt(map, 'correct_option_index'),
       explanation: _optionalString(map['explanation']),
+      teacherId: map['teacher_id'] as String?,
+      isPublished: map['is_published'] == true,
     );
   }
 

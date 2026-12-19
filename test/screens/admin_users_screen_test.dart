@@ -12,6 +12,7 @@ import 'package:luminusa/routes/app_router.dart';
 import 'package:luminusa/screens/admin/admin_capsule_navigation_bar.dart';
 import 'package:luminusa/screens/admin/admin_home_screen.dart';
 import 'package:luminusa/screens/admin/admin_users_screen.dart';
+import 'package:luminusa/screens/home/home_screen.dart';
 import 'package:luminusa/services/app_config.dart';
 import 'package:luminusa/models/user_profile.dart';
 import 'package:luminusa/widgets/state_views.dart';
@@ -90,6 +91,42 @@ Finder _actionText(String label) => find.descendant(
 );
 
 void main() {
+  testWidgets('menu Daftar pengguna di beranda admin membuka layar pengguna', (
+    tester,
+  ) async {
+    final authProvider = AuthProvider(
+      repository: _FakeAuthRepository(
+        const UserProfile(
+          id: 'admin-1',
+          email: 'admin@example.com',
+          fullName: 'Admin',
+          role: UserRole.admin,
+        ),
+      ),
+      config: _testConfig,
+    );
+    addTearDown(authProvider.dispose);
+    await authProvider.restoreSession();
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: authProvider,
+        child: MaterialApp(
+          onGenerateRoute: AppRouter.onGenerateRoute,
+          home: const HomeScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Segera'), findsNothing);
+    await tester.tap(find.text('Daftar pengguna'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AdminUsersScreen), findsOneWidget);
+    expect(find.textContaining('dikerjakan pada tahap T09'), findsNothing);
+  });
+
   testWidgets('daftar menampilkan performa, status, dan aksi', (tester) async {
     await _pumpScreen(
       tester,
