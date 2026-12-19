@@ -177,6 +177,9 @@ Skema tabel dan kebijakan akses (RLS) ada di `docs/ARCHITECTURE.md`. Skrip SQL t
 - `001_profiles.sql`: tabel profil, trigger user baru, RLS dasar.
 - `002_teacher_profile.sql`: kolom profil pengajar (bio, mapel, tarif, lokasi).
 - `003_ktm_storage.sql`: kolom `ktm_url` + bucket Storage `verification-docs` untuk foto KTM.
+- `004_core_tables.sql`: tabel inti, kebijakan RLS, dan trigger alur pesanan.
+- `005_teacher_reviews.sql`: ringkasan rating dan kebijakan ulasan.
+- `006_booking_update_privileges.sql`: privilege update status pesanan untuk database yang sudah dibuat.
 
 Jalankan skrip secara berurutan di Supabase Dashboard > SQL Editor.
 
